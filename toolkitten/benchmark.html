@@ -127,7 +127,7 @@ footer{padding:24px max(5vw,16px) 40px;color:var(--mute);font-size:14px}
     <div class="fg"><div class="big">2.9x</div><div>fewer tokens on the full level</div></div>
     <div class="fg"><div class="big">4.6x</div><div>cheaper on the full level</div></div>
     <div class="fg"><div class="big">18/18</div><div>Toolkitten runs worked first try (scripts: 12/18)</div></div>
-    <div class="fg"><div class="big">3.8x</div><div>fewer tokens across the 5 single features</div></div>
+    <div class="fg"><div class="big">3.9x</div><div>fewer tokens across the 5 single features</div></div>
   </div>
 </div></header>
 
@@ -166,13 +166,13 @@ footer{padding:24px max(5vw,16px) 40px;color:var(--mute);font-size:14px}
     <p><b>Graded by behaviour</b>After each run a Play mode test checks the result: the door opens, the coins count, the player respawns. A reviewer checks the quality bar.</p>
     <p><b>Counted to completion</b>A failed run got up to 3 follow-ups. I counted every token until it worked, so a fix is never free.</p>
     <p><b>What each side had</b>Scripts: Unity's own AI tools only, the agent writes the code. Toolkitten: the same tools plus Toolkitten's kits and AI commands.</p>
-    <p><b>What it doesn't cover yet</b>Three runs per task and six tasks: a strong signal, not a statistical study. I'll keep running this benchmark as I add kits, from simple bricks to layered, complex systems, and update this page. The health task's Toolkitten runs came from a later build that only changed kit descriptions.</p>
+    <p><b>What it doesn't cover yet</b>Three runs per task and six tasks: a strong signal, not a statistical study. I'll keep running this benchmark as I add kits, from simple bricks to layered, complex systems, and update this page. The health task's Toolkitten runs came from a later build that added a text format setting to the health bar kit.</p>
   </div>
 </div></section>
 
 
 
-<footer><div class="wrap">Toolkitten benchmark v3, 28 November 2026. Scripts baseline c4d890d; Toolkitten main d1e460153 (health task 3aae9ceb7). Raw runs and grader on file.</div></footer>
+<footer><div class="wrap">Toolkitten benchmark v3, 28 November 2026. Scripts baseline c4d890d; Toolkitten main d1e460153 (health task 80981b853). Raw runs and grader on file.</div></footer>
 <footer class="jsite jsite-footer">
     <a class="jsite-back" href="/">&larr; Back to Jungle</a>
     <div class="jsite-footer-links">
@@ -197,7 +197,7 @@ const T=[
  {n:"Coins, counter and win",a:850,b:341,ac:.369,bc:.130,af:1,bf:3,ar:[317,1248,854],br:[227,592,341]},
  {n:"Key opens a door",a:540,b:268,ac:.241,bc:.090,af:2,bf:3,ar:[540,9759,427],br:[223,477,268]},
  {n:"Spikes and checkpoint",a:527,b:443,ac:.214,bc:.143,af:2,bf:3,ar:[1415,527,419],br:[509,443,379]},
- {n:"Health, damage and pickup",a:381,b:364,ac:.179,bc:.112,af:3,bf:3,ar:[335,425,381],br:[365,364,362]}
+ {n:"Health, damage and pickup",a:381,b:318,ac:.179,bc:.109,af:3,bf:3,ar:[335,425,381],br:[318,407,273]}
 ];
 const M=k=>(k/1000).toFixed(2)+"M";
 const D=c=>"$"+c.toFixed(2);
