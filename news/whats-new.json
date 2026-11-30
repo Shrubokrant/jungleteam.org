@@ -1,5 +1,5 @@
 {
-  "updated": "2026-11-30",
+  "updated": "2026-12-01",
   "items": [
     {
       "id": "octoputs-launch",
@@ -23,6 +23,7 @@
     {
       "id": "grabbit-2",
       "plugin": "grabbit-2",
+      "access": "grabbit",
       "title": "Grabbit 2: physics placement in the Scene view",
       "text": "Select, create, place, arrange and scatter objects with real physics while you edit, with collider creation built in.",
       "image": "grabbit-2.jpg",

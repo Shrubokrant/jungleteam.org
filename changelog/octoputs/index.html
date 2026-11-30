@@ -117,248 +117,15 @@
 <section class="release" id="v1.0.0">
     <h2><a href="#v1.0.0">1.0.0</a></h2>
     <h3>27 November 2026</h3>
-<h4>Fixed</h4>
-<ul><li>
-Projects with Burst no longer fail to compile after importing Octoputs. The batch particle operation now appears only when Octoputs Batch is installed.
-</li><li>
-The MCP bridges no longer break compilation when an MCP host is installed without the Jungle MCP package.
-</li></ul>
-    <h3>27 November 2026</h3>
-<ul><li>
-Polished 3D Drag And Drop: add Bulb model texture import folder
-</li><li>
-Deep Sea Aquarium: rebaked lightmaps and reflection probes
-</li><li>
-Octoputs: Fundamentals tutorial entry and builder
-</li><li>
-Tutorial: component index, Monitor integration
-</li><li>
-Enemies batch builder, Face/Move Toward ops, review fixes
-</li><li>
-Drop per-sample time and angle labels, bigger edit dots
-</li><li>
-Polished lever: handle ignores the wall slab collider
-</li><li>
-Name the angler fish motions
-</li><li>
-Steer: default up stays World, as before
-</li><li>
-Steer: Monitor gizmos and readout, axis dropdowns, units
-</li><li>
-Angler fish: all Transformers on one Motions object
-</li><li>
-CCG: softer camera and prop shake on enemy player hits
-</li><li>
-Make kits event driven instead of polling
-</li><li>
-Octoputs 2026-11-25: CHANGELOG, Factory Line, Robot Arm
-</li><li>
-Bump Core and all packages to 1.6.8
-</li><li>
-Set Jungle icons on script assets
-</li><li>
-Toolkitten: respawn brings back the player, not its Health
-</li><li>
-Fix Automated Factory hoppers and arm drops
-</li><li>
-Noise Offset: each run wobbles on its own seed and clock
-</li><li>
-Stop the Sequencer preview with Escape
-</li><li>
-Preview particle moves on empty systems; real command durations
-</li><li>
-Angler fins paddle while it swims
-</li><li>
-Particles Showcase: denser fireflies
-</li><li>
-Particles Showcase: hues kept under bloom, wisps without trails
-</li><li>
-Particles Showcase: fuller sprites, larger glows, thin trails
-</li><li>
-Particles Showcase: game-style looks, calmer wisps, four spawn stations
-</li><li>
-Angler steers into turns; tail trails with momentum
-</li><li>
-Bump package versions
-</li><li>
-Review popup shows once per install; docs review tip
-</li><li>
-Trajectory preview marks the picked sequence step
-</li><li>
-Sequencer: selection proxy renamed, focus helper, step-aware subtitle
-</li><li>
-Convert exact-value Range triggers to Equals
-</li><li>
-Fix missing LocalPosePivot namespace in Rotate gizmo
-</li><li>
-Rotate gizmo: ghost of the tilted object, rings on the grab frame
-</li><li>
-Fix Rotate rings clashing with tool, monotonic bounciness
-</li><li>
-Toolkitten batch 3: ten combat kits, Training Yard demo
-</li><li>
-Shared welcome wizard in JungleWelcomeWindow; Octoputs and Toolkitten use it
-</li><li>
-Toolkitten batch 18: ten world and environment kits
-</li><li>
-Toolkitten batch 1: nine platformer level piece kits
-</li><li>
-Moon Astronaut: astronaut ignores the backpack panel slots
-</li><li>
-Moon Astronaut: no Rigidbody on the character root
-</li><li>
-Kinematic Motor: skip collider pairs set to ignore each other
-</li><li>
-Moon Astronaut: ignore collisions with the new astronaut capsule
-</li><li>
-Moon Astronaut: run on Octoputs Kinematic Character
-</li><li>
-Reference Jungle.Core from Octoputs UnityCli editor asmdef
-</li><li>
-Octoputs Character: own kinematic motor and character with abilities
-</li><li>
-Fix Scatterpillar Toadstool Hollow gaps: pairing, curves, bake, props
-</li><li>
-Jungle Core: menu basics (Slider Value, Toggle Is On, Set Fullscreen, Active Scene)
-</li><li>
-Move bare-minimum time, sound, mixer and asset values from Reactoad to Jungle Core
-</li><li>
-Toolkitten W1: kit manifest, validator, packer, content host client, installer
-</li><li>
-Jungle Core: gameplay basics for the first Toolkitten kits
-</li><li>
-CCG example: update scene and card prefabs
-</li><li>
-Examples: bump required Jungle version to 1.6.6
-</li><li>
-Timeline: re-attach after play mode, dirty sub-object list
-</li><li>
-IPreviewSettles: Transformer reports when preview motion is idle
-</li><li>
-TransformPipelineTrajectory: pre-compute motion path for debug preview
-</li><li>
-GhostPreview: custom shader, draw all submeshes
-</li><li>
-SceneGizmos: preference-backed handle sizes and stacking labels
-</li><li>
-Test Set Particle Value in the edit-mode preview
-</li><li>
-Let paused preview particle systems take Emit Particles At
-</li><li>
-Keep preview destination swaps out of serialized data
-</li><li>
-Step particle systems in the edit-mode preview
-</li><li>
-Pin Unity CLI adapters to com.unity.pipeline 0.5.0-exp.1
-</li><li>
-Examples: sync all scenes and prefabs to API changes
-</li><li>
-CCG example: sync scenes, prefabs, and assets to recent changes
-</li><li>
-CCG example: add baked lighting, hit VFX materials, chest velvet textures
-</li><li>
-Dev: OctoputsPresetBuilder parts + GraphPreviewModule tests
-</li><li>
-AI Skills: update Octoputs and Reactoad skill docs
-</li><li>
-Editor: stand-in labels + stand-in probe + preview fixes
-</li><li>
-Core: ConditionalProcess else branch + IVolatileValue + fixes
-</li><li>
-Data: add OnlyWhen conditions to reaction targets
-</li><li>
-Octoputs: SequenceTransformTarget - start step completion checks on init
-</li><li>
-Octoputs: Transformer preview plays with game-time call context
-</li><li>
-Octoputs: Transformer operations - CurrentValue in target frame
-</li><li>
-Octoputs: LerpedTransformTarget uses SmartOrientedPosition for endpoints
-</li><li>
-Physics/Spatial: add SitOnFacePose + BoundsFacePivot
-</li><li>
-Bind Ctrl+F to frame all in the sequencer
-</li><li>
-Show trigger and process summary on reaction headers
-</li><li>
-Add Equals int trigger for exact-value reactions
-</li><li>
-Examples: sync all scenes/prefabs to Transformer API changes
-</li><li>
-CCG example: add crystal ball, trinket chest, signal/key assets, polish VFX
-</li><li>
-Timeline: menu reorganization and selection/property fixes
-</li><li>
-Octoputs: Transformer playback handle + ITransformTarget.ToTargetFrame
-</li><li>
-Core: graph preview stand-in overhaul + Reactor default context
-</li><li>
-Preview data storage commands and operations in headers
-</li><li>
-CCG Creature Card: attack motions use caller context, Damage DataStorage entry
-</li><li>
-Figurines: remove stale timeline clip/anchor overrides
-</li><li>
-Examples: remove single-process ProcessList wrappers (Factory, VR)
-</li><li>
-Timeline: show component entries (Transformer motions) + group width fitting
-</li><li>
-Transformer caller context: pass execution context from caller to moved object
-</li><li>
-Octoputs Particles: particle values, emitter values and emit-at-position ops
-</li><li>
-Particles Showcase scene: seven stations using the particle commands
-</li><li>
-Batch particles: Move Particles over Time (Batch) and a pose-subject seam in the batch manager
-</li><li>
-Particles as Octoputs commands: Particle System Command and Visual Effect Command
-</li><li>
-Particle Mover stage 2: path shaping, spring arrival, routes, edit-mode preview; VFX Graph showcase
-</li><li>
-CCG example: update scene
-</li><li>
-Timeline: anchor alignment and list-to-Sequencer conversion
-</li><li>
-Graph preview: PreviewStandIn component + stand-in support
-</li><li>
-Add Octoputs Particles: Particle Mover and VFX Graph target binder
-</li><li>
-Card game example 0.2.0
-</li><li>
-Guard scene-object drops on assets; Reactor context toggle
-</li><li>
-Add motion ghosts to graph preview and timeline
-</li><li>
-Ignore small sideways moves in the Shift step ladder
-</li><li>
-Show one set of row buttons when a field is drawn inside another field's row (#267)
-</li><li>
-Bump packages: jungle.values 1.0.7, octoputs.batch 1.2.0, reactoad.state 1.2.1; propagate deps
-</li><li>
-CCG example: add No Octoputs scene; update card and slot prefabs
-</li><li>
-Timeline: swap scroll/zoom wheel bindings; fix zoom offset clamp; widen instant clips
-</li><li>
-Fix the InputUpdateType reference in JungleInput
-</li><li>
-Step touch gestures every frame, not only when read
-</li><li>
-Catch touch taps that start and end inside one frame
-</li><li>
-Keep camera rays through the off-screen touch point
-</li><li>
-Widen touch picks in sphere casts, centre look with no finger
-</li><li>
-Read touch as gestures in JungleInput for the web demos
-</li><li>
-Fix the Octoputs store link in the Grabbit plan
-</li></ul>
-    <h3>25 November 2026</h3>
 <h4>Added</h4>
 <ul><li>
 Octoputs Particles: drive Particle Systems and VFX Graph effects as Octoputs commands. Move particles along shaped paths and routes with a spring arrival, set particle and emitter values, and emit particles at a position.
 </li><li>
 Particle effects play in the edit-mode preview, including paused systems.
+</li><li>
+A Fundamentals tutorial in the editor walks through the core components.
+</li><li>
+Steer shows Monitor gizmos and a live readout.
 </li><li>
 Octoputs Character: a kinematic character controller that runs as an Octoputs command. It handles slopes, steps, ledges, moving ground and pushing rigidbodies, and has Ground Move, Air Move, Jump, Crouch and Sprint abilities with presets.
 </li><li>
@@ -391,9 +158,17 @@ The Shift step ladder ignores small sideways moves.
 A field drawn inside another field's row shows one set of row buttons.
 </li><li>
 The review prompt shows once per install.
+</li><li>
+Noise Offset: each run wobbles on its own seed and clock.
+</li><li>
+Escape stops the Sequencer preview.
 </li></ul>
 <h4>Fixed</h4>
 <ul><li>
+Projects with Burst no longer fail to compile after importing Octoputs. The batch particle operation now appears only when Octoputs Batch is installed.
+</li><li>
+The MCP bridges no longer break compilation when an MCP host is installed without the Jungle MCP package.
+</li><li>
 Rotate gizmo rings no longer clash with the Unity tool, and bounciness is monotonic.
 </li><li>
 Sequencer: re-attaches after play mode, keeps the zoom offset in range, and selection and property edits apply correctly.
