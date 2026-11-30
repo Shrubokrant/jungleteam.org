@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Octoputs demos: play in your browser | Jungle</title>
-    <meta name="description" content="Play the Octoputs example scenes in your browser: 3D drag and drop, card game, factory line, Sims-style placement, 2D and more.">
+    <title>Demos: play Jungle plugins in your browser | Jungle</title>
+    <meta name="description" content="Browser demos of Jungle's Unity plugins. Pick a plugin to see its example scenes, built for the web. Nothing to install.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
@@ -36,6 +36,7 @@
         }
         a { color: var(--accent); text-decoration: none; }
         a:hover { text-decoration: underline; }
+        a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
         h1, h2, h3, .logo { font-family: 'Baloo 2', 'Lato', sans-serif; }
 
         header {
@@ -61,6 +62,7 @@
             transition: color 0.15s, background 0.15s;
         }
         nav a:hover { color: var(--accent); background: var(--accent-glow); text-decoration: none; }
+        nav a.active { color: var(--accent); }
 
         .hero {
             text-align: center;
@@ -70,7 +72,6 @@
                 radial-gradient(ellipse at 50% 0%, rgba(102,203,52,0.08) 0%, transparent 50%),
                 radial-gradient(ellipse at 80% 90%, rgba(35,92,7,0.2) 0%, transparent 40%);
         }
-        .product-icon { width: 110px; height: 110px; border-radius: 22px; margin-bottom: 1.4rem; }
         .hero h1 { font-size: 2.6rem; font-weight: 800; color: var(--white); margin-bottom: 0.6rem; line-height: 1.12; }
         .hero h1 em { font-style: normal; color: var(--accent); }
         .hero .tagline { font-size: 1.05rem; color: var(--text-secondary); max-width: 620px; margin: 0 auto; line-height: 1.7; }
@@ -86,10 +87,13 @@
         }
         section h2 { font-size: 1.8rem; font-weight: 700; margin-bottom: 1.2rem; color: var(--white); }
 
-        .demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
-        .demo-card {
+        /* One card per plugin that has browser demos. */
+        .plugin-list { list-style: none; display: grid; grid-template-columns: repeat(2, 1fr); gap: 1.1rem; }
+        .plugin-demo-card {
             display: flex;
-            flex-direction: column;
+            align-items: center;
+            gap: 1.3rem;
+            height: 100%;
             background: var(--bg-card);
             border: 1px solid var(--border);
             border-radius: 12px;
@@ -97,12 +101,14 @@
             color: inherit;
             transition: border-color 0.2s, transform 0.15s;
         }
-        .demo-card:hover { border-color: var(--border-hover); transform: translateY(-3px); text-decoration: none; }
-        .demo-card h3 { font-size: 1.05rem; color: var(--white); margin-bottom: 0.35rem; }
-        .demo-card p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; flex-grow: 1; }
-        .demo-card .meta { display: flex; justify-content: space-between; margin-top: 1rem; font-size: 0.8rem; }
-        .demo-card .size { color: var(--text-muted); }
-        .demo-card .play { color: var(--accent); font-weight: 700; }
+        .plugin-demo-card:hover, .plugin-demo-card:focus-visible { border-color: var(--border-hover); transform: translateY(-3px); text-decoration: none; }
+        .plugin-demo-card img { width: 96px; height: 96px; flex-shrink: 0; border-radius: 18px; }
+        .plugin-demo-card .body { display: flex; flex-direction: column; flex-grow: 1; min-width: 0; }
+        .plugin-demo-card h3 { font-size: 1.25rem; color: var(--white); margin-bottom: 0.25rem; }
+        .plugin-demo-card p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.6; }
+        .plugin-demo-card .meta { display: flex; justify-content: space-between; gap: 1rem; margin-top: 0.8rem; font-size: 0.8rem; }
+        .plugin-demo-card .count { color: var(--text-muted); }
+        .plugin-demo-card .play { color: var(--accent); font-weight: 700; }
 
         .note { color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 1rem 2rem 3rem; }
 
@@ -117,14 +123,16 @@
         footer a:hover { color: var(--accent); }
         .footer-links { display: flex; justify-content: center; gap: 1.8rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
 
-        @media (max-width: 900px) { .demo-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 900px) { .plugin-list { grid-template-columns: 1fr; } }
         @media (max-width: 600px) {
             header { padding: 1rem 1rem; }
+            nav { flex-wrap: wrap; justify-content: flex-end; }
             nav a { padding: 0.4rem 0.5rem; }
             .hero { padding: 3.5rem 1rem 2.5rem; }
             .hero h1 { font-size: 2rem; }
             section { padding: 2rem 1rem; }
-            .demo-grid { grid-template-columns: 1fr; }
+            .plugin-demo-card { gap: 1rem; padding: 1.1rem; }
+            .plugin-demo-card img { width: 72px; height: 72px; border-radius: 14px; }
         }
     </style>
 </head>
@@ -134,119 +142,51 @@
     <a href="/index.html" class="logo">
         <img src="/img/jungle-logo-stacked.svg" alt="Jungle" style="height:32px;">
     </a>
-    <nav>
+    <nav aria-label="Main">
         <a href="/index.html#plugins">Plugins</a>
+        <a href="/demos/" class="active" aria-current="page">Demos</a>
         <a href="/about.html">Hire / About</a>
         <a href="https://jungleteam.org/docs/" target="_blank">Docs</a>
         <a href="https://discord.gg/XEET6D6vN9" target="_blank">Discord</a>
     </nav>
 </header>
 
+<main>
+
 <div class="hero">
-    <img src="/img/octoputs-icon.png" alt="Octoputs" class="product-icon">
-    <h1>Play Octoputs in your <em>browser</em>.</h1>
-    <p class="tagline">These are the example scenes that ship with Octoputs, built for the web. Nothing to install. Best on a desktop with a mouse.</p>
+    <h1>Play the plugins in your <em>browser</em>.</h1>
+    <p class="tagline">Example scenes from Jungle plugins, built for the web. Nothing to install. Pick a plugin to see its demos.</p>
 </div>
 
 <section>
-    <div class="section-label">Example scenes</div>
-    <h2>Full games in miniature.</h2>
-    <div class="demo-grid">
-        <a class="demo-card" href="/demos/polished/" target="_blank">
-            <h3>Polished 3D drag and drop</h3>
-            <p>The reference scene, with every bit of game feel turned on.</p>
-            <div class="meta"><span class="size">62 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-        <a class="demo-card" href="/demos/factory/" target="_blank">
-            <h3>Factory line</h3>
-            <p>Robot arms and belts that pick up, carry and place on their own.</p>
-            <div class="meta"><span class="size">151 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-        <a class="demo-card" href="/demos/automated-factory/" target="_blank">
-            <h3>Automated factory</h3>
-            <p>Build your own line: place machines, belts and arms, and watch them run.</p>
-            <div class="meta"><span class="size">167 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-        <a class="demo-card" href="/demos/moon/" target="_blank">
-            <h3>Moon astronaut</h3>
-            <p>A character that picks things up, carries them and puts them down.</p>
-            <div class="meta"><span class="size">85 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-        <a class="demo-card" href="/demos/cardgame/" target="_blank">
-            <h3>Collectible card game</h3>
-            <p>Draw, hold and play cards, with a hand that fans out and makes room.</p>
-            <div class="meta"><span class="size">227 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-        <a class="demo-card" href="/demos/grabbit-runtime/" target="_blank">
-            <h3>Grabbit at runtime</h3>
-            <p>Box-select a pile of props and push them around with a gizmo. They collide and settle.</p>
-            <div class="meta"><span class="size">124 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-        <a class="demo-card" href="/demos/sims/" target="_blank">
-            <h3>Sims-style placement</h3>
-            <p>Furniture that snaps to a grid, rotates and refuses bad spots.</p>
-            <div class="meta"><span class="size">275 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-        <a class="demo-card" href="/demos/figurines/" target="_blank">
-            <h3>Top down figurines</h3>
-            <p>Tabletop pieces moved around a board.</p>
-            <div class="meta"><span class="size">224 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-        <a class="demo-card" href="/demos/space/" target="_blank">
-            <h3>Space</h3>
-            <p>A ship that pulls asteroids out of a field and hauls them away.</p>
-            <div class="meta"><span class="size">126 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-        <a class="demo-card" href="/demos/deep-sea/" target="_blank">
-            <h3>Deep sea aquarium</h3>
-            <p>A dark reef where an octopus, anglerfish, jellyfish and a fish school swim over the coral.</p>
-            <div class="meta"><span class="size">148 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-        <a class="demo-card" href="/demos/2d/" target="_blank">
-            <h3>2D drag and drop</h3>
-            <p>The same blocks, working on sprites in a flat scene.</p>
-            <div class="meta"><span class="size">55 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-        <a class="demo-card" href="/demos/mobile-touch/" target="_blank">
-            <h3>Mobile touch</h3>
-            <p>Drag and drop with your finger. Open it on a phone or tablet.</p>
-            <div class="meta"><span class="size">58 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-    </div>
+    <div class="section-label">Online demos</div>
+    <h2>Pick a plugin.</h2>
+    <!-- One <li> per plugin with browser demos. To add a plugin: copy the whole <li>, change the
+         link, logo, name, pitch and demo count. Its demos go in demos/<folder>/index.html (copy
+         demos/octoputs/index.html); <folder> must not be a demo id from JunglePublishConfig, and
+         the new file must be added to deploy.ps1 and .github/workflows/deploy.yml. -->
+    <ul class="plugin-list">
+        <li>
+            <a class="plugin-demo-card" href="/demos/octoputs/">
+                <img src="/img/octoputs-icon.png" alt="" width="96" height="96">
+                <div class="body">
+                    <h3>Octoputs</h3>
+                    <p>Move, attach and transform anything: drag and drop, cards, building, factories.</p>
+                    <div class="meta"><span class="count">16 demos</span><span class="play">See the demos &rarr;</span></div>
+                </div>
+            </a>
+        </li>
+    </ul>
 </section>
 
-<section>
-    <div class="section-label">Showcases</div>
-    <h2>One feature at a time.</h2>
-    <div class="demo-grid">
-        <a class="demo-card" href="/demos/showcase-modifiers/" target="_blank">
-            <h3>Modifiers</h3>
-            <p>Springs, tilt, snapping and the other motion blocks, side by side.</p>
-            <div class="meta"><span class="size">57 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-        <a class="demo-card" href="/demos/showcase-transformations/" target="_blank">
-            <h3>Transformations</h3>
-            <p>The different ways an object can follow you: direct, physics, joints.</p>
-            <div class="meta"><span class="size">57 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-        <a class="demo-card" href="/demos/showcase-constraints/" target="_blank">
-            <h3>Constraints and shapes</h3>
-            <p>Keep objects on a line, inside a box or around a point.</p>
-            <div class="meta"><span class="size">57 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-        <a class="demo-card" href="/demos/showcase-transfer/" target="_blank">
-            <h3>Transfer</h3>
-            <p>Hand objects from slot to slot, with rules about what goes where.</p>
-            <div class="meta"><span class="size">57 MB</span><span class="play">Play &rarr;</span></div>
-        </a>
-    </div>
-</section>
+<p class="note">More plugins will get browser demos over time.</p>
 
-<p class="note">The bigger scenes take a while to load the first time. Your browser keeps them afterwards.</p>
+</main>
 
 <footer>
     <div class="footer-links">
         <a href="/index.html#plugins">Plugins</a>
+        <a href="/demos/">Demos</a>
         <a href="/about.html">Hire / About</a>
         <a href="https://jungleteam.org/docs/" target="_blank">Docs</a>
         <a href="/tos.html">Terms</a>
@@ -256,5 +196,7 @@
     <p>&copy; 2026 Jungle &middot; indie-built with &hearts;, &#127793; and &#9749;.</p>
 </footer>
 
+<script>window.__JUNGLE_FOLIAGE__ = { contentMaxWidth: 1040, minGutter: 60, edgePush: 40, leafScale: 1.0 };</script>
+<script src="/foliage.js"></script>
 </body>
 </html>
