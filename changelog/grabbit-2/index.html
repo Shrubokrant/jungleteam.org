@@ -131,9 +131,7 @@ Create copies of a scene object no longer keep the layer Grabbit gave the source
 Force Cleanup Orphaned Components now removes leftover GrabbitHandler / GrabbitData that refused deletion ("Destroying object ... is not allowed at this time", Remove Component greyed out) and restores their layer; it only reports what it actually removed
 </li><li>
 Leftover Grabbit components are stripped when a scene is saved with Grabbit off and when scenes go into a build, so they no longer cause missing-script errors at runtime
-</li></ul>
-    <h3>16 November 2026</h3>
-<ul><li>
+</li><li>
 Each Scene view can hide the Grabbit bars on its own: hiding the "Grabbit 2" switch overlay in a view, or setting its <code>displayed</code> to false from a script, hides every bar in that view only, and the switch no longer turns itself back on
 </li><li>
 Tools &gt; Jungle &gt; Grabbit &gt; Open Settings opens the Grabbit 2 settings page instead of an empty Project Settings page
@@ -143,10 +141,6 @@ The Meet Octoputs popup and the Octoputs card in the review popup appear once th
 Meet Octoputs is back in the menu at Window &gt; Jungle &gt; Grabbit &gt; Meet Octoputs
 </li><li>
 Restoring a non-kinematic Rigidbody that carries a non-convex Mesh Collider detaches that shape for the kinematic flip, so stopping the tool no longer logs the PhysX "dynamic meshes are not supported", mass and WakeUp errors
-</li></ul>
-    <h3>7 November 2026</h3>
-<ul><li>
-Bump Grabbit 2 to 2.5.8 (the store already carries 2.5.7; the code said 2.0.1)
 </li><li>
 Cook the meshes a selection or obstacle zone needs on worker threads first, and resolve the grab once they are ready, so selecting a big hierarchy no longer stalls the editor on one-by-one collider cooking
 </li><li>
