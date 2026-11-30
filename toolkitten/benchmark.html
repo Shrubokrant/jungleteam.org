@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Toolkitten Token Benchmark</title>
+<meta name="description" content="I gave the same prompts to the same AI agent in Unity, with and without Toolkitten. A full game level took 2.9x fewer tokens and cost 4.6x less, and every Toolkitten run worked on the first try.">
+<link rel="canonical" href="https://jungleteam.org/toolkitten/benchmark.html">
+<meta property="og:title" content="A full game level in a third of the tokens">
+<meta property="og:description" content="Toolkitten vs plain scripts: 0.46M vs 1.34M tokens, $0.16 vs $0.75, 18 of 18 runs right first time.">
+<meta property="og:url" content="https://jungleteam.org/toolkitten/benchmark.html">
+<meta property="og:type" content="article">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Condensed:wght@700;800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work for a storefront: a measured result, proud but exact
+   IDEA an annual-report cover: one giant solid mass of tokens, the kit side tiny beside it
+   PICTURE full-level token bars at true scale, then per-task dumbbells and a run-by-run tally
+   COLOUR white / deep plum night, Toolkitten coral as the one solid mass, sun yellow accent, scripts in warm grey
+   TYPE Sofia Sans Condensed 800 display + Instrument Sans text
+   LAYOUT laptop: headline across the top, big bars beneath with figures at their ends; phone: stacked, bars full width */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#160f17);--ink:light-dark(#17121a,#f6eff2);--mute:light-dark(#6b6270,#b7aab4);--rule:light-dark(#e7e0e4,#33283a);--panel:light-dark(#fbf6f3,#1f1621);--kit:light-dark(#f2484f,#ff6b68);--kit2:light-dark(#ffd257,#ffd257);--scr:light-dark(#b9aeb4,#5d5060);--scr2:light-dark(#8e838a,#857884)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Instrument Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Sofia Sans Condensed","Arial Narrow",sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(36px,5.4vw,60px);max-width:16ch}
+h2{font-size:clamp(28px,3.4vw,40px);max-width:24ch}
+p{margin:.6em 0;max-width:68ch}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.hero{background:var(--bg)}
+.top{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start}
+.cat{width:clamp(84px,11vw,150px);height:auto}
+.lede{font-size:18px;color:var(--mute);margin-top:14px}
+.bars{margin-top:clamp(24px,3vw,40px);display:grid;gap:14px}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr);gap:16px;align-items:center}
+.bar .lab{font-weight:600}
+.bar .lab small{display:block;font-weight:400;color:var(--mute);font-size:14px}
+.track{position:relative;height:clamp(58px,8vw,96px)}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:4px}
+.fill.s{background:repeating-linear-gradient(135deg,var(--scr) 0 10px,var(--scr2) 10px 12px)}
+.fill.k{background:linear-gradient(90deg,var(--kit),color-mix(in srgb,var(--kit) 70%,var(--kit2)))}
+.val{position:absolute;top:50%;transform:translateY(-50%);white-space:nowrap;font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:clamp(24px,3.4vw,44px)}
+.val.in{background:var(--bg);padding:2px 12px;border-radius:6px}
+.val span{font-family:"Instrument Sans",sans-serif;font-weight:500;font-size:15px;color:var(--mute);margin-left:8px}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(11em,1fr));gap:0;margin-top:clamp(28px,3vw,44px);border-top:1px solid var(--rule)}
+.fg{padding:16px 18px 6px 0;border-bottom:1px solid var(--rule)}
+.fg .big{font-size:clamp(40px,5vw,64px);color:var(--kit)}
+.fg div:last-child{color:var(--mute);font-size:15px}
+.alt{background:var(--panel)}
+.legend{display:flex;flex-wrap:wrap;gap:18px;margin:14px 0 6px;color:var(--mute);font-size:14px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+.fig{position:relative;min-height:430px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+svg text{font:14px "Instrument Sans",sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);margin-top:24px}
+.tally h3{margin:0 0 4px;font-size:18px}
+.tally .row{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 6px}
+.cell{width:30px;height:30px;border-radius:5px;display:grid;place-items:center;font-size:13px;font-weight:600}
+.c1{background:var(--kit);color:#fff}
+.c2{background:transparent;border:2px solid var(--scr2);color:var(--scr2)}
+.c3{background:repeating-linear-gradient(135deg,var(--scr) 0 6px,var(--scr2) 6px 8px)}
+.c4{border:2px dashed var(--kit);color:var(--kit)}
+.tally .k{font-family:"Sofia Sans Condensed",sans-serif;font-weight:800;font-size:40px}
+.scroll{overflow-x:auto;margin-top:20px}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{padding:10px 10px;border-bottom:1px solid var(--rule);text-align:right;white-space:nowrap}
+th{font-weight:600;color:var(--mute);font-size:14px}
+th:first-child,td:first-child{text-align:left;white-space:normal}
+td.win{color:var(--kit);font-weight:600}
+tbody tr:first-child td{font-weight:600}
+.num{font-variant-numeric:tabular-nums}
+.method{display:grid;grid-template-columns:repeat(auto-fit,minmax(16em,1fr));gap:8px 40px;margin-top:16px}
+.method p{margin:.3em 0}
+.method b{display:block}
+.note{color:var(--mute);font-size:14px}
+footer{padding:24px max(5vw,16px) 40px;color:var(--mute);font-size:14px}
+@media(prefers-reduced-motion:no-preference){.fill{animation:grow 1s cubic-bezier(.2,.7,.2,1) both}.fill.k{animation-delay:.25s}@keyframes grow{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}}
+@media(max-width:760px){.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.bar{grid-template-columns:minmax(0,1fr);gap:6px}.top{grid-template-columns:minmax(0,1fr) 72px}.cat{width:72px}table{font-size:13px}th,td{padding:6px 4px}}
+
+/* jungleteam.org site header and footer, scoped to .jsite so the report keeps its own styles */
+.jsite{font-family:'Lato',-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.65}
+.jsite a{text-decoration:none}
+.jsite-header{display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap;padding:1.1rem 3rem;background:rgba(34,34,34,0.92);border-bottom:1px solid #353535;position:sticky;top:0;z-index:100;backdrop-filter:blur(14px)}
+.jsite-logo{display:flex;align-items:center}
+.jsite-logo img{height:32px;border:none;border-radius:0;display:block}
+.jsite-nav{display:flex;align-items:center;flex-wrap:wrap;gap:0.15rem}
+.jsite-nav a{color:#999999;font-size:0.88rem;font-weight:500;padding:0.4rem 0.85rem;border-radius:6px;transition:color 0.15s,background 0.15s}
+.jsite-nav a:hover{color:#66CB34;background:rgba(102,203,52,0.10)}
+.jsite-footer{text-align:center;padding:2.5rem 2rem;background:#222222;color:#999999;font-size:0.82rem;border-top:1px solid #353535}
+.jsite-footer a{color:#999999}
+.jsite-footer a:hover{color:#66CB34}
+.jsite-footer-links{display:flex;justify-content:center;flex-wrap:wrap;gap:0.6rem 1.8rem;margin-bottom:0.8rem}
+.jsite-footer p{margin:0;max-width:none}
+.jsite-back{display:inline-block;margin-bottom:1rem;color:#66CB34!important;font-weight:700}
+@media (max-width:768px){.jsite-header{padding:0.8rem 1rem}.jsite-nav a{padding:0.3rem 0.55rem;font-size:0.82rem}.jsite-footer{padding:2rem 1rem}}
+</style>
+</head>
+<body>
+<header class="jsite jsite-header">
+    <a class="jsite-logo" href="/" aria-label="Jungle home"><img src="/img/jungle-logo-stacked.svg" alt="Jungle"></a>
+    <nav class="jsite-nav">
+        <a href="/">Home</a>
+        <a href="/#plugins">Plugins</a>
+        <a href="/about.html">Hire / About</a>
+        <a href="https://jungleteam.org/docs/" target="_blank">Docs</a>
+        <a href="https://discord.gg/XEET6D6vN9" target="_blank">Discord</a>
+    </nav>
+</header>
+<header class="band hero"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1>A full game level in a third of the tokens</h1>
+      <p class="lede">I gave the same prompts to the same AI agent in Unity, once writing plain scripts and once with Toolkitten. Toolkitten finished every task with fewer tokens and for less money, and every Toolkitten run worked on the first try.</p>
+    </div>
+    <img class="cat" alt="Toolkitten mascot" src="../img/toolkitten-mascot.svg">
+  </div>
+  <div class="bars" id="hero-bars">
+    <div class="bar"><div class="lab">Plain scripts<small>full level, median of 3</small></div><div class="track"><div class="fill s" style="width:var(--w)" data-v="1340"></div><div class="val" data-for="1340">1.34M<span>tokens · $0.75</span></div></div></div>
+    <div class="bar"><div class="lab">With Toolkitten<small>full level, median of 3</small></div><div class="track"><div class="fill k" data-v="463"></div><div class="val" data-for="463">0.46M<span>tokens · $0.16</span></div></div></div>
+  </div>
+  <div class="figs">
+    <div class="fg"><div class="big">2.9x</div><div>fewer tokens on the full level</div></div>
+    <div class="fg"><div class="big">4.6x</div><div>cheaper on the full level</div></div>
+    <div class="fg"><div class="big">18/18</div><div>Toolkitten runs worked first try (scripts: 12/18)</div></div>
+    <div class="fg"><div class="big">3.9x</div><div>fewer tokens across the 5 single features</div></div>
+  </div>
+</div></header>
+
+<section class="band alt" id="per-task"><div class="wrap">
+  <h2>Toolkitten wins every task, by up to 6.4x</h2>
+  <p>Median tokens to a finished, working result for each task. The small dots are the three individual runs; the gap between them shows how predictable each approach is.</p>
+  <div class="legend"><span><i style="background:var(--scr2)"></i>Plain scripts</span><span><i style="background:var(--kit)"></i>With Toolkitten</span></div>
+  <div class="fig" id="dumb"><svg id="dsvg" role="img" aria-label="Median tokens per task, scripts versus Toolkitten"></svg></div>
+  <p class="note">One script run on the key door task ran to 9.76M tokens and still didn't work after 3 follow-ups. It is drawn at the right edge.</p>
+</div></section>
+
+<section class="band" id="reliability"><div class="wrap">
+  <h2>It works the first time, so you don't pay for fixes</h2>
+  <p>Each square is one run, out of 6 tasks with 3 runs each. When a run failed, I gave the agent the feedback you would give it, up to three times, and counted every token it used.</p>
+  <div class="two">
+    <div class="tally"><h3>With Toolkitten</h3><div class="k" style="color:var(--kit)">18 of 18</div><div class="row" id="tk"></div><div class="note">worked first time</div></div>
+    <div class="tally"><h3>Plain scripts</h3><div class="k">12 of 18</div><div class="row" id="ts"></div><div class="note">worked first time · 5 needed follow-ups · 1 never worked</div></div>
+  </div>
+  <div class="legend"><span><span class="cell c1" style="display:inline-grid;width:16px;height:16px;vertical-align:-3px;margin-right:6px"></span>first try</span><span><span class="cell c3" style="display:inline-grid;width:16px;height:16px;vertical-align:-3px;margin-right:6px"></span>first try (scripts)</span><span><span class="cell c2" style="display:inline-grid;width:16px;height:16px;vertical-align:-3px;margin-right:6px"></span>needed follow-ups</span><span>✕ never worked</span></div>
+</div></section>
+
+<section class="band alt" id="table"><div class="wrap">
+  <h2>Every number, task by task</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>Task</th><th>Scripts tokens</th><th>Toolkitten tokens</th><th>Scripts cost</th><th>Toolkitten cost</th><th>First try (S / T)</th><th>Fewer tokens</th></tr></thead>
+    <tbody id="tb"></tbody>
+  </table></div>
+  <p class="note">Medians of 3 runs. Tokens include input, output and cache reads, counted until the task worked. Cost is the agent's own reported cost in US dollars.</p>
+</div></section>
+
+<section class="band" id="method"><div class="wrap">
+  <h2>How I measured it</h2>
+  <div class="method">
+    <p><b>Same agent, same prompt</b>Claude Sonnet 5.5 in a fresh copy of the same Unity 6 project for every run. The prompt never mentions Toolkitten.</p>
+    <p><b>Same quality bar</b>Both sides had to build event-driven, inspector-wired systems with no warnings, graded against the same rules.</p>
+    <p><b>Graded by behaviour</b>After each run a Play mode test checks the result: the door opens, the coins count, the player respawns. A reviewer checks the quality bar.</p>
+    <p><b>Counted to completion</b>A failed run got up to 3 follow-ups. I counted every token until it worked, so a fix is never free.</p>
+    <p><b>What each side had</b>Scripts: Unity's own AI tools only, the agent writes the code. Toolkitten: the same tools plus Toolkitten's kits and AI commands.</p>
+    <p><b>What it doesn't cover yet</b>Three runs per task and six tasks: a strong signal, not a statistical study. I'll keep running this benchmark as I add kits, from simple bricks to layered, complex systems, and update this page. The health task's Toolkitten runs came from a later build that added a text format setting to the health bar kit.</p>
+  </div>
+</div></section>
+
+
+
+<footer><div class="wrap">Toolkitten benchmark v3, 28 November 2026. Scripts baseline c4d890d; Toolkitten main d1e460153 (health task 80981b853). Raw runs and grader on file.</div></footer>
+<footer class="jsite jsite-footer">
+    <a class="jsite-back" href="/">&larr; Back to Jungle</a>
+    <div class="jsite-footer-links">
+        <a href="/#plugins">Plugins</a>
+        <a href="/about.html">Hire / About</a>
+        <a href="https://jungleteam.org/docs/" target="_blank">Docs</a>
+        <a href="/tos.html">Terms</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="https://discord.gg/XEET6D6vN9" target="_blank">Discord</a>
+        <a href="https://bsky.app/profile/shrubokrant.bsky.social" target="_blank" rel="me">Bluesky</a>
+        <a href="https://github.com/Shrubokrant" target="_blank" rel="me">GitHub</a>
+        <a href="https://www.youtube.com/@JungleShru" target="_blank" rel="me">YouTube</a>
+    </div>
+    <p>&copy; 2026 Jungle &mdash; indie-built by Shru with &#10084;&#65039;, &#127793; and &#9749;.</p>
+</footer>
+
+<script>
+{
+const T=[
+ {n:"Full level (one prompt)",a:1340,b:463,ac:.750,bc:.164,af:3,bf:3,ar:[1908,1051,1339],br:[809,462,463]},
+ {n:"Two buttons open a door",a:1440,b:224,ac:.555,bc:.085,af:1,bf:3,ar:[1439,1569,328],br:[224,224,223]},
+ {n:"Coins, counter and win",a:850,b:341,ac:.369,bc:.130,af:1,bf:3,ar:[317,1248,854],br:[227,592,341]},
+ {n:"Key opens a door",a:540,b:268,ac:.241,bc:.090,af:2,bf:3,ar:[540,9759,427],br:[223,477,268]},
+ {n:"Spikes and checkpoint",a:527,b:443,ac:.214,bc:.143,af:2,bf:3,ar:[1415,527,419],br:[509,443,379]},
+ {n:"Health, damage and pickup",a:381,b:318,ac:.179,bc:.109,af:3,bf:3,ar:[335,425,381],br:[318,407,273]}
+];
+const M=k=>(k/1000).toFixed(2)+"M";
+const D=c=>"$"+c.toFixed(2);
+const X=(a,b)=>{const r=a/b;return (r<1.1?r.toFixed(2):r.toFixed(1))+"x"};
+for(const f of document.querySelectorAll('#hero-bars .fill')){f.style.width=(f.dataset.v/1340*78)+"%"}
+for(const v of document.querySelectorAll('#hero-bars .val')){if(v.dataset.for==1340){v.classList.add("in");v.style.left="14px"}else v.style.left="calc("+(v.dataset.for/1340*78)+"% + 14px)"}
+document.getElementById('tb').innerHTML=T.map(t=>`<tr><td>${t.n}</td><td class="num">${M(t.a)}</td><td class="num win">${M(t.b)}</td><td class="num">${D(t.ac)}</td><td class="num win">${D(t.bc)}</td><td class="num">${t.af}/3 · ${t.bf}/3</td><td class="num win">${X(t.a,t.b)}</td></tr>`).join('');
+const cells=(arr,cls)=>arr.map(c=>`<span class="cell ${c}"${c==='c4'?' title="never worked"':''}>${c==='c4'?'✕':''}</span>`).join('');
+document.getElementById('tk').innerHTML=cells(Array(18).fill('c1'));
+const sc=[];for(const t of T){const fails=3-t.af;for(let i=0;i<t.af;i++)sc.push('c3');for(let i=0;i<fails;i++)sc.push(t.n.startsWith('Key')?'c4':'c2')}
+document.getElementById('ts').innerHTML=cells(sc);
+const s=document.getElementById('dsvg');
+const draw=()=>{
+ const W=s.clientWidth,H=s.clientHeight,narrow=W<560;
+ const L=narrow?8:210,R=narrow?24:60,Tp=28,B=34;
+ const max=2000,x=v=>L+Math.min(v,max)/max*(W-L-R);
+ const rowH=(H-Tp-B)/T.length;
+ let g='';
+ const ticks=narrow?[0,1000,2000]:[0,500,1000,1500,2000];
+ for(const t of ticks){g+=`<line x1="${x(t)}" x2="${x(t)}" y1="${Tp-8}" y2="${H-B}" stroke="var(--rule)"/><text x="${x(t)}" y="${H-10}" text-anchor="middle" fill="var(--mute)">${t===0?'0':(t/1000)+'M'}</text>`}
+ T.forEach((t,i)=>{
+  const cy=Tp+rowH*i+rowH*(narrow?.68:.5);
+  const ly=narrow?Tp+rowH*i+rowH*.26:cy+5;
+  g+=`<text x="${narrow?L:L-16}" y="${ly}" text-anchor="${narrow?'start':'end'}" font-weight="${i===0?600:400}">${t.n}</text>`;
+  g+=`<line x1="${x(t.b)}" x2="${x(t.a)}" y1="${cy}" y2="${cy}" stroke="var(--kit)" stroke-opacity=".35" stroke-width="10" stroke-linecap="round"/>`;
+  for(const r of t.ar)g+=`<circle cx="${x(r)}" cy="${cy}" r="4" fill="none" stroke="var(--scr2)" stroke-width="1.5"/>`;
+  for(const r of t.br)g+=`<circle cx="${x(r)}" cy="${cy}" r="4" fill="none" stroke="var(--kit)" stroke-width="1.5"/>`;
+  g+=`<circle cx="${x(t.a)}" cy="${cy}" r="9" fill="var(--scr2)"/><circle cx="${x(t.b)}" cy="${cy}" r="9" fill="var(--kit)"/>`;
+  g+=`<text x="${x(t.a)+16}" y="${cy+5}" font-weight="600">${X(t.a,t.b)}</text>`;
+  if(t.ar.some(r=>r>max))g+=`<text x="${W-R+6}" y="${cy-10}" fill="var(--mute)" font-size="13">9.8M</text><path d="M${x(max)-2} ${cy-4} l6 4 l-6 4" fill="none" stroke="var(--scr2)" stroke-width="1.5"/>`;
+ });
+ s.innerHTML=g;
+};
+const ro=new ResizeObserver(draw);ro.observe(s);
+}
+</script>
+</body>
+</html>

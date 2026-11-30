@@ -36,4 +36,11 @@ if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload foliage.js"; exit 1 }
 scp -i $key -r "$here\foliage" "${server}:${remote}/"
 if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload foliage/"; exit 1 }
 
+# Toolkitten benchmark page and the mascot it loads
+ssh -i $key $server "mkdir -p ${remote}/toolkitten"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to create toolkitten/"; exit 1 }
+
+scp -i $key "$here	oolkittenenchmark.html" "${server}:${remote}/toolkitten/benchmark.html"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload toolkitten/benchmark.html"; exit 1 }
+
 Write-Host "Done. https://jungleteam.org" -ForegroundColor Green
