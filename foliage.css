@@ -1,4 +1,4 @@
-/* Jungle foliage frame: big, side-oriented leaves layered down the page gutters,
+/* Jungle foliage frame: big, side-oriented leaves layered down the page gutters, scrolling with the page,
    pivoting from their stem. Motion (idle sway + scroll spring + mouse wind) is in
    foliage.js. The overlay is non-interactive and lives in the empty margins outside
    the content grid, so it never covers text or blocks clicks.
@@ -9,8 +9,10 @@
      .jf-item img   the leaf, rotated around its stem by the animation loop */
 
 #jungle-foliage {
-  position: fixed;
-  inset: 0;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
   overflow: hidden;
   pointer-events: none;
   z-index: 2;

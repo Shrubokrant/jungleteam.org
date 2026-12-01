@@ -123,15 +123,21 @@
         /* Dark leaf — shift toward #349505 */
         .hero-canopy .ln.v2 { filter: hue-rotate(15deg) saturate(1.2) brightness(0.5); }
         /* Sun shafts through the canopy: each ray has its own width, slant and
-           breathing cycle, so the light flickers like leaves moving overhead */
+           breathing cycle, so the light flickers like leaves moving overhead.
+           The layer sits behind the page and drifts up slower than the content
+           (parallax), bright at the top of the page and fading out further down. */
         .sunrays {
-            position: absolute;
-            inset: 0;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 170vh;
             overflow: hidden;
             pointer-events: none;
             z-index: 0;
-            -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 88%);
-            mask-image: linear-gradient(180deg, #000 0%, transparent 88%);
+            will-change: transform, opacity;
+            -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.55) 35%, transparent 75%);
+            mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.55) 35%, transparent 75%);
         }
         .sunrays i {
             position: absolute;
@@ -585,6 +591,7 @@
     </style>
 </head>
 <body>
+<div class="sunrays" aria-hidden="true"><i style="--x:6%;--w:70px;--a:0.20;--k:-24deg;--d:9.1s;--t:0s"></i><i style="--x:17%;--w:140px;--a:0.26;--k:-21deg;--d:12.7s;--t:-3s"></i><i style="--x:31%;--w:46px;--a:0.16;--k:-26deg;--d:7.3s;--t:-5s"></i><i style="--x:44%;--w:190px;--a:0.22;--k:-22deg;--d:14.9s;--t:-2s"></i><i style="--x:58%;--w:60px;--a:0.20;--k:-25deg;--d:8.6s;--t:-6s"></i><i style="--x:68%;--w:120px;--a:0.26;--k:-20deg;--d:11.3s;--t:-1s"></i><i style="--x:81%;--w:80px;--a:0.16;--k:-23deg;--d:10.2s;--t:-4s"></i><i style="--x:92%;--w:150px;--a:0.20;--k:-21deg;--d:13.4s;--t:-7s"></i></div>
 
 <header>
     <div class="logo">
@@ -602,7 +609,6 @@
 
 <!-- ── Hero ──────────────────────────────────────────── -->
 <div class="hero">
-    <div class="sunrays" aria-hidden="true"><i style="--x:6%;--w:70px;--a:0.10;--k:-24deg;--d:9.1s;--t:0s"></i><i style="--x:17%;--w:140px;--a:0.13;--k:-21deg;--d:12.7s;--t:-3s"></i><i style="--x:31%;--w:46px;--a:0.08;--k:-26deg;--d:7.3s;--t:-5s"></i><i style="--x:44%;--w:190px;--a:0.11;--k:-22deg;--d:14.9s;--t:-2s"></i><i style="--x:58%;--w:60px;--a:0.10;--k:-25deg;--d:8.6s;--t:-6s"></i><i style="--x:68%;--w:120px;--a:0.13;--k:-20deg;--d:11.3s;--t:-1s"></i><i style="--x:81%;--w:80px;--a:0.08;--k:-23deg;--d:10.2s;--t:-4s"></i><i style="--x:92%;--w:150px;--a:0.10;--k:-21deg;--d:13.4s;--t:-7s"></i></div>
     <img src="/img/jungle-logo.svg" alt="Jungle" class="hero-logo">
     <h1>Tools grown in the <em>gamedev jungle</em>.</h1>
     <p>I've been building tools I need for games I work on for the past 14 years. Editor tools, gameplay features, productivity boosters. I keep them performant, modular and user friendly, I make tools that are efficient and fun to use. And you get to use them too! Come chat on Discord to help me make them even better!</p>
@@ -781,6 +787,27 @@
 </footer>
 
 <script>window.__JUNGLE_FOLIAGE__ = { contentMaxWidth: 1140, minGutter: 60, edgePush: 40, leafScale: 1.0 };</script>
+<script>
+{
+  // Sun-ray parallax: the layer drifts up at 35% of the scroll speed and fades
+  // from full at the top of the page to almost nothing at the bottom.
+  const rays = document.querySelector('.sunrays');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let queued = false;
+  const update = () => {
+    queued = false;
+    const y = window.scrollY || 0;
+    const range = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+    const depth = Math.min(1, y / range);
+    rays.style.transform = still ? '' : 'translate3d(0,' + (-Math.min(y * 0.35, window.innerHeight * 0.7)).toFixed(1) + 'px,0)';
+    rays.style.opacity = (1 - 0.94 * Math.pow(depth, 0.7)).toFixed(3);
+  };
+  const ask = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
+  window.addEventListener('scroll', ask, { passive: true });
+  window.addEventListener('resize', ask, { passive: true });
+  update();
+}
+</script>
 <script src="/foliage.js"></script>
 </body>
 </html>

@@ -1,6 +1,8 @@
 /* Jungle foliage frame (side-oriented, layered, physical).
  *
- * Big leaves grow inward from each page gutter, each pivoting around its stem.
+ * Big leaves grow inward from each page gutter down the whole page, each pivoting
+ * around its stem. They scroll with the page, so new leaves come into view as you
+ * go down, and they get darker the deeper they sit (DEPTH_DARK).
  * Several overlapping layers per side, every leaf full-colour with a hard
  * screen-space drop-shadow so overlapping shapes stay readable. Lianas hang from
  * the top corners. Nothing crosses into the content grid, and the overlay is
@@ -46,6 +48,8 @@
   var EDGE_PUSH = CFG.edgePush != null ? CFG.edgePush : 70;       // px the stem is pushed off-screen
   var LEAF_SCALE = CFG.leafScale != null ? CFG.leafScale : 0.7;   // overall leaf size
   // torsion-spring constants (degrees, seconds)
+  // brightness at the very bottom of the page, relative to the top (1 = no darkening)
+  var DEPTH_DARK = CFG.depthDark != null ? CFG.depthDark : 0.42;
   var STIFF = 40, DAMP = 5, SCROLL_SWAY = 3.5, SCROLL_FREQ = 3.0, MOUSE_K = 200, MAX_SWING = 14;
   // while scrolling, leaves get an extra SCROLL_SWAY-deg oscillation at SCROLL_FREQ rad/s (~2s period)
 
@@ -78,7 +82,7 @@
     return m;
   }
 
-  var root = null, items = [], raf = null;
+  var root = null, items = [], raf = null, builtH = 0;
 
   function addItem(o) {
     var aspect = ASPECT[o.name];
@@ -93,7 +97,7 @@
     // soft, screen-space shadow (wrapper isn't rotated) + per-layer brightness for depth
     var s = o.reach;
     el.style.filter = "drop-shadow(" + (s * 0.05).toFixed(1) + "px " + (s * 0.06).toFixed(1) +
-      "px " + (s * 0.03).toFixed(1) + "px rgba(5,12,0,.6)) brightness(" + o.bright + ")";
+      "px " + (s * 0.03).toFixed(1) + "px rgba(5,12,0,.6)) brightness(" + (o.bright * o.depth).toFixed(3) + ")";
 
     var img = document.createElement("img");
     img.src = new URL(o.name + ".svg", BASE).href;
@@ -105,7 +109,7 @@
 
     items.push({
       img: img, kind: o.kind, base: o.baseAngle,
-      ax: o.anchorX, ay: o.anchorY, reach: o.reach,
+      el: el, ax: o.anchorX, ay: o.anchorY, reach: o.reach,
       theta: 0, omega: 0,
       idleAmp: rr(1.4, 3.0), idleSpd: rr(0.4, 0.9), phase: rr(0, 6.28),
       kick: (rnd() * 2 - 1) * (0.6 + o.bright)   // front leaves react a bit more
@@ -124,11 +128,14 @@
     seed = BASE_SEED;       // same arrangement across resizes within a page load
     if (root) root.remove();
     items = [];
+    var vw = window.innerWidth, vh = window.innerHeight;
+    // measured before the layer exists, so the layer never feeds its own height back
+    var docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, vh);
     root = document.createElement("div");
     root.id = "jungle-foliage";
+    root.style.height = docH + "px";
     document.body.appendChild(root);
-
-    var vw = window.innerWidth, vh = window.innerHeight;
+    builtH = docH;
     var rect;
     var t = TARGET_SEL && document.querySelector(TARGET_SEL);
     if (t) { var r = t.getBoundingClientRect(); rect = { left: r.left, right: r.right }; }
@@ -153,7 +160,8 @@
         addItem({
           name: name, kind: kind, pivot: kind === "liana" ? "50% 0%" : "50% 100%",
           anchorX: anchorX, anchorY: anchorY, reach: reach,
-          baseAngle: (kind === "liana" ? 0 : orient) + dev, bright: layer.bright, z: layer.z
+          baseAngle: (kind === "liana" ? 0 : orient) + dev, bright: layer.bright, z: layer.z,
+          depth: 1 - (1 - DEPTH_DARK) * Math.min(1, Math.max(0, anchorY / docH))
         });
       }
 
@@ -162,8 +170,8 @@
       // the gutter so they never cross the content; count scales with viewport height for density.
       var baseReach = Math.min(Math.max(vh * 0.30, 150), 320);
       LAYERS.forEach(function (layer) {
-        var count = Math.max(2, Math.round(layer.count * vh / 850));
-        var span = vh / count;
+        var count = Math.max(2, Math.round(layer.count * docH / 850));
+        var span = docH / count;
         for (var i = 0; i < count; i++) {
           var push = (EDGE_PUSH + rr(0, 60)) * LEAF_SCALE;           // hide the stem/base off-screen
           var anchorX = edge + (isLeft ? -push : push);
@@ -204,19 +212,22 @@
     scrollActivity = Math.max(scrollActivity * 0.92, Math.min(1, scrollAccum / 45));
     scrollAccum = 0;
 
+    var sy = window.scrollY || 0, vh = window.innerHeight, pmy = my + sy;
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
+      // only leaves on or near the screen move; the rest keep their last pose
+      if (it.ay + it.reach < sy - 200 || it.ay - it.reach > sy + vh + 200) continue;
       // torsion spring (mouse wind only): restoring + damping
       var accel = -STIFF * it.theta - DAMP * it.omega;
       it.omega += accel * dt;
       // mouse wind: push the tip away from the cursor
       if (mx > -9e3) {
         var dir = tipDir(it, it.base + it.theta);
-        var ddx = (it.ax + dir.x * it.reach * 0.55) - mx, ddy = (it.ay + dir.y * it.reach * 0.55) - my;
+        var ddx = (it.ax + dir.x * it.reach * 0.55) - mx, ddy = (it.ay + dir.y * it.reach * 0.55) - pmy;
         var d = Math.sqrt(ddx * ddx + ddy * ddy);
         if (d < MOUSE_R) {
           var f = 1 - d / MOUSE_R;
-          var cross = dir.x * (my - it.ay) - dir.y * (mx - it.ax);
+          var cross = dir.x * (pmy - it.ay) - dir.y * (mx - it.ax);
           it.omega += -(cross >= 0 ? 1 : -1) * f * MOUSE_K * dt;
         }
       }
@@ -238,6 +249,11 @@
 
   var rt = null;
   window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(build, 200); }, { passive: true });
+  // the page grows as images and fonts load: rebuild when its height really changes
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    if (root && Math.abs(h - builtH) > 40) { clearTimeout(rt); rt = setTimeout(build, 200); }
+  }).observe(document.body);
   document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
 
   function init() {
