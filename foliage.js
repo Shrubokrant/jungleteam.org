@@ -268,8 +268,8 @@
 })();
 
 /* Liana dividers: fills every .liana-sep with 2-3 bare woody vines on their own random
- * paths (smooth curves through random points, not a repeating wave): bark-brown with a
- * lit upper edge, ring marks along the stem, a few knots and curling tendrils.
+ * paths (smooth curves through random points, not a repeating wave): bark-brown, lit
+ * along the upper edge and shaded underneath, with the odd small knot.
  * Redrawn when the width changes. */
 (function () {
   "use strict";
@@ -318,23 +318,15 @@
       // light from above: a thin lit edge on the upper side
       el("path", { d: d, fill: "none", stroke: st.lit, "stroke-width": Math.max(1.2, st.w * 0.28), "stroke-linecap": "round",
                    transform: "translate(0," + (-st.w * 0.3).toFixed(1) + ")", opacity: ".8" }, g);
-      // bark rings: short dark dashes across the stem
-      if (st.ring) el("path", { d: d, fill: "none", stroke: st.ring, "stroke-width": st.w * 0.9,
-                               "stroke-dasharray": "1.6 " + rr(9, 14).toFixed(1), opacity: ".55" }, g);
-      var len = stem.getTotalLength(), s = rr(60, 200);
-      while (s < len - 20) {
-        var p = stem.getPointAtLength(s);
-        if (p.x > 0 && p.x < W) {
-          if (Math.random() < 0.5) {   // knot
-            el("ellipse", { cx: p.x.toFixed(1), cy: p.y.toFixed(1), rx: (st.w * 0.75).toFixed(1), ry: (st.w * 0.6).toFixed(1), fill: st.base }, g);
-            el("ellipse", { cx: p.x.toFixed(1), cy: (p.y - st.w * 0.2).toFixed(1), rx: (st.w * 0.35).toFixed(1), ry: (st.w * 0.22).toFixed(1), fill: st.lit, opacity: ".6" }, g);
-          } else {                     // curling tendril
-            var sx = Math.random() < 0.5 ? -1 : 1;
-            el("path", { d: "M" + p.x.toFixed(1) + "," + p.y.toFixed(1) + " c" + (4 * sx) + ",10 " + (-7 * sx) + ",18 " + (-1 * sx) + ",26 c" + (5 * sx) + ",6 " + (11 * sx) + ",1 " + (7 * sx) + ",-4",
-                         fill: "none", stroke: st.lit, "stroke-width": "1.6", "stroke-linecap": "round", opacity: ".8" }, g);
-          }
-        }
-        s += rr(140, 320);
+      // shade on the underside
+      el("path", { d: d, fill: "none", stroke: st.ring || "#221c10", "stroke-width": Math.max(1, st.w * 0.3), "stroke-linecap": "round",
+                   transform: "translate(0," + (st.w * 0.32).toFixed(1) + ")", opacity: ".6" }, g);
+      var len = stem.getTotalLength(), s = rr(150, 450);
+      while (s < len - 20) {       // occasional small knot
+        var p = stem.getPointAtLength(s), r = st.w * rr(0.55, 0.75);
+        if (p.x > 0 && p.x < W)
+          el("ellipse", { cx: p.x.toFixed(1), cy: p.y.toFixed(1), rx: (r * rr(1.1, 1.5)).toFixed(1), ry: r.toFixed(1), fill: st.base }, g);
+        s += rr(300, 700);
       }
     });
     box.dataset.w = W;
