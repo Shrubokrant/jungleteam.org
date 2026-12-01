@@ -269,7 +269,8 @@
 
 /* Liana dividers: fills every .liana-sep with 2-3 bare woody vines on their own random
  * paths (smooth curves through random points, not a repeating wave): bark-brown, lit
- * along the upper edge and shaded underneath, with the odd small knot.
+ * along the upper edge and shaded underneath, swelling and pinching along its length,
+ * with broken fibre streaks.
  * Redrawn when the width changes. */
 (function () {
   "use strict";
@@ -313,20 +314,41 @@
         y = Math.min(H * 0.82, Math.max(H * 0.18, y + rr(-50, 50)));
       }
       pts.push([x, y]);
-      var d = curve(pts), g = el("g", {}, svg);
-      var stem = el("path", { d: d, fill: "none", stroke: st.base, "stroke-width": st.w, "stroke-linecap": "round" }, g);
-      // light from above: a thin lit edge on the upper side
-      el("path", { d: d, fill: "none", stroke: st.lit, "stroke-width": Math.max(1.2, st.w * 0.28), "stroke-linecap": "round",
-                   transform: "translate(0," + (-st.w * 0.3).toFixed(1) + ")", opacity: ".8" }, g);
-      // shade on the underside
-      el("path", { d: d, fill: "none", stroke: st.ring || "#221c10", "stroke-width": Math.max(1, st.w * 0.3), "stroke-linecap": "round",
-                   transform: "translate(0," + (st.w * 0.32).toFixed(1) + ")", opacity: ".6" }, g);
-      var len = stem.getTotalLength(), s = rr(150, 450);
-      while (s < len - 20) {       // occasional small knot
-        var p = stem.getPointAtLength(s), r = st.w * rr(0.55, 0.75);
-        if (p.x > 0 && p.x < W)
-          el("ellipse", { cx: p.x.toFixed(1), cy: p.y.toFixed(1), rx: (r * rr(1.1, 1.5)).toFixed(1), ry: r.toFixed(1), fill: st.base }, g);
-        s += rr(300, 700);
+      var g = el("g", {}, svg);
+      // sample the centre line, then build the vine as a filled shape whose thickness
+      // swells and pinches along its length (three noise waves at different scales)
+      var guide = el("path", { d: curve(pts), fill: "none" }, g);
+      var len = guide.getTotalLength(), c = [];
+      var f1 = rr(0, 6.3), f2 = rr(0, 6.3), f3 = rr(0, 6.3);
+      for (var u = 0; u <= len; u += 4) {
+        var q = guide.getPointAtLength(u), q2 = guide.getPointAtLength(Math.min(len, u + 2));
+        var tx = q2.x - q.x, ty = q2.y - q.y, tl = Math.sqrt(tx * tx + ty * ty) || 1;
+        var wv = st.w * (1 + 0.28 * Math.sin(u / 41 + f1) + 0.14 * Math.sin(u / 13 + f2) + 0.07 * Math.sin(u / 4.7 + f3));
+        c.push({ x: q.x, y: q.y, nx: ty / tl, ny: -tx / tl, w: Math.max(st.w * 0.45, wv) });   // n points up
+      }
+      guide.remove();
+      // closed shape between two offsets of the centre line (k = -0.5 upper edge .. 0.5 lower edge)
+      function band(k0, k1) {
+        var top = [], bot = [];
+        for (var i = 0; i < c.length; i++) {
+          var o = c[i];
+          top.push((o.x + o.nx * o.w * -k0).toFixed(1) + "," + (o.y + o.ny * o.w * -k0).toFixed(1));
+          bot.push((o.x + o.nx * o.w * -k1).toFixed(1) + "," + (o.y + o.ny * o.w * -k1).toFixed(1));
+        }
+        return "M" + top.join(" L") + " L" + bot.reverse().join(" L") + " Z";
+      }
+      el("path", { d: band(-0.5, 0.5), fill: st.base }, g);                     // body
+      el("path", { d: band(-0.5, -0.18), fill: st.lit, opacity: ".75" }, g);    // lit upper side
+      el("path", { d: band(0.22, 0.5), fill: st.ring || "#221c10", opacity: ".6" }, g);  // shaded underside
+      // bark fibres: a few thin streaks running along the vine, broken at random lengths
+      for (var f = 0; f < 3; f++) {
+        var k = rr(-0.3, 0.3), dash = [], tot = 0;
+        while (tot < len) { var on = rr(14, 70), off = rr(6, 40); dash.push(on.toFixed(0), off.toFixed(0)); tot += on + off; }
+        var line = [];
+        for (var i = 0; i < c.length; i++) line.push((c[i].x + c[i].nx * c[i].w * -k).toFixed(1) + "," + (c[i].y + c[i].ny * c[i].w * -k).toFixed(1));
+        el("path", { d: "M" + line.join(" L"), fill: "none", stroke: f === 0 ? st.lit : (st.ring || "#221c10"),
+                     "stroke-width": (st.w * rr(0.08, 0.16)).toFixed(2), "stroke-dasharray": dash.join(" "),
+                     "stroke-linecap": "round", opacity: f === 0 ? ".45" : ".5" }, g);
       }
     });
     box.dataset.w = W;
