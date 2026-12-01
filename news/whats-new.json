@@ -5,8 +5,10 @@
       "id": "octoputs-launch",
       "hero": true,
       "plugin": "octoputs",
-      "title": "Octoputs is out",
-      "text": "A game-feel-centric movement toolkit for Unity. Drag and drop, carry, snap, stack, attach, and move anything by transform, physics, joints or IK. I built it as Grabbit's runtime sibling, and Jungle customers get 30% off.",
+      "title": "Octoputs is out!",
+      "text": "My game-feel-centric movement toolkit for Unity. Drag and drop, carry, snap, stack, attach, and move anything by transform, physics, joints or IK.",
+      "emphasis": "As a Jungle customer, you get 30% off!",
+      "color": "#6B4FC7",
       "image": "octoputs-launch.jpg",
       "link": "https://assetstore.unity.com/packages/slug/328105",
       "linkLabel": "See Octoputs on the Asset Store"
