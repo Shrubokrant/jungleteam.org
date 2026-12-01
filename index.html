@@ -136,8 +136,8 @@
             pointer-events: none;
             z-index: 0;
             will-change: transform, opacity;
-            -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.55) 35%, transparent 75%);
-            mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.55) 35%, transparent 75%);
+            -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.7) 45%, transparent 90%);
+            mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.7) 45%, transparent 90%);
         }
         .sunrays i {
             position: absolute;
@@ -800,7 +800,7 @@
     const range = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
     const depth = Math.min(1, y / range);
     rays.style.transform = still ? '' : 'translate3d(0,' + (-Math.min(y * 0.35, window.innerHeight * 0.7)).toFixed(1) + 'px,0)';
-    rays.style.opacity = (1 - 0.94 * Math.pow(depth, 0.7)).toFixed(3);
+    rays.style.opacity = (1 - 0.94 * Math.pow(depth, 1.8)).toFixed(3);
   };
   const ask = () => { if (!queued) { queued = true; requestAnimationFrame(update); } };
   window.addEventListener('scroll', ask, { passive: true });
