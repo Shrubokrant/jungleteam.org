@@ -163,13 +163,13 @@
         .hero::after {
             content: '';
             position: absolute;
-            bottom: -1px;
+            bottom: -65px;
             left: 0;
             right: 0;
-            height: 74px;
-            background:
-                url("/img/leaf-edge.svg") center bottom / 100% 100% no-repeat;
-            z-index: 1;
+            height: 130px;
+            background: url("/img/liana-divider.svg") center / auto 100% repeat-x;
+            filter: drop-shadow(0 8px 8px rgba(0, 8, 0, .5));
+            z-index: 3;
             pointer-events: none;
         }
         /* Hanging lianas */
@@ -445,8 +445,6 @@
         /* ── Framework ──────────────────────────────────── */
         .framework-section {
             background: var(--bg-elevated);
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
             position: relative;
             overflow: hidden;
         }
@@ -562,7 +560,6 @@
             padding: 2.5rem 2rem;
             color: var(--text-muted);
             font-size: 0.82rem;
-            border-top: 1px solid var(--border);
         }
         footer a { color: var(--text-secondary); }
         footer a:hover { color: var(--accent); }
@@ -733,6 +730,7 @@
 </section>
 
 <!-- ── Framework ─────────────────────────────────────── -->
+<div class="liana-sep" aria-hidden="true"></div>
 <div class="framework-section" id="framework">
     <div class="framework-inner">
         <div class="framework-text">
@@ -759,6 +757,7 @@
     </div>
 </div>
 
+<div class="liana-sep" aria-hidden="true"></div>
 <!-- ── CTA ────────────────────────────────────────────── -->
 <div class="cta-banner">
     <h2>Come hang out!</h2>
@@ -770,6 +769,7 @@
 </div>
 
 <!-- ── Footer ────────────────────────────────────────── -->
+<div class="liana-sep" aria-hidden="true"></div>
 <footer>
     <div class="footer-links">
         <a href="#plugins">Plugins</a>

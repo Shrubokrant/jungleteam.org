@@ -110,13 +110,13 @@
         .hero::after {
             content: '';
             position: absolute;
-            bottom: -1px;
+            bottom: -65px;
             left: 0;
             right: 0;
-            height: 74px;
-            background:
-                url("/img/leaf-edge.svg") center bottom / 100% 100% no-repeat;
-            z-index: 1;
+            height: 130px;
+            background: url("/img/liana-divider.svg") center / auto 100% repeat-x;
+            filter: drop-shadow(0 8px 8px rgba(0, 8, 0, .5));
+            z-index: 3;
             pointer-events: none;
         }
         .hero-vine { position: absolute; top: 0; pointer-events: none; z-index: 0; }
@@ -270,8 +270,6 @@
         /* ── Connect cards ──────────────────────────────── */
         .connect-section {
             background: var(--bg-elevated);
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
         }
         .connect-inner { max-width: 960px; margin: 0 auto; padding: 4.5rem 3rem; }
         .connect-grid {
@@ -350,7 +348,6 @@
             padding: 2.5rem 2rem;
             color: var(--text-muted);
             font-size: 0.82rem;
-            border-top: 1px solid var(--border);
         }
         footer a { color: var(--text-secondary); }
         footer a:hover { color: var(--accent); }
@@ -447,6 +444,7 @@
 </section>
 
 <!-- ── Connect ───────────────────────────────────────── -->
+<div class="liana-sep" aria-hidden="true"></div>
 <div class="connect-section">
     <div class="connect-inner">
         <div class="section-label">Where To Find Me</div>
@@ -486,6 +484,7 @@
 </div>
 
 <!-- ── Footer ────────────────────────────────────────── -->
+<div class="liana-sep" aria-hidden="true"></div>
 <footer>
     <div class="footer-links">
         <a href="/index.html#plugins">Plugins</a>

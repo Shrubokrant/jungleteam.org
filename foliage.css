@@ -39,3 +39,17 @@
 @media screen and (max-width: 1000px) {
   #jungle-foliage { display: none; }
 }
+
+/* Liana section divider: a leafy vine tiled across the page, straddling the
+   boundary between two sections (negative margins keep the spacing unchanged). */
+.liana-sep {
+  position: relative;
+  z-index: 4;
+  height: 130px;
+  margin: -65px 0;
+  pointer-events: none;
+  background: url("/img/liana-divider.svg") center / auto 100% repeat-x;
+  filter: drop-shadow(0 8px 8px rgba(0, 8, 0, .5));
+}
+/* room for the vine's hanging leaves above the footer links */
+.liana-sep + footer { padding-top: 5rem; }

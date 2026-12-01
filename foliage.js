@@ -50,6 +50,8 @@
   // torsion-spring constants (degrees, seconds)
   // brightness at the very bottom of the page, relative to the top (1 = no darkening)
   var DEPTH_DARK = CFG.depthDark != null ? CFG.depthDark : 0.42;
+  // brightness at the very top of the page: sunlit canopy
+  var TOP_LIT = CFG.topLit != null ? CFG.topLit : 1.25;
   var STIFF = 40, DAMP = 5, SCROLL_SWAY = 3.5, SCROLL_FREQ = 3.0, MOUSE_K = 200, MAX_SWING = 14;
   // while scrolling, leaves get an extra SCROLL_SWAY-deg oscillation at SCROLL_FREQ rad/s (~2s period)
 
@@ -161,7 +163,7 @@
           name: name, kind: kind, pivot: kind === "liana" ? "50% 0%" : "50% 100%",
           anchorX: anchorX, anchorY: anchorY, reach: reach,
           baseAngle: (kind === "liana" ? 0 : orient) + dev, bright: layer.bright, z: layer.z,
-          depth: 1 - (1 - DEPTH_DARK) * Math.min(1, Math.max(0, anchorY / docH))
+          depth: TOP_LIT + (DEPTH_DARK - TOP_LIT) * Math.pow(Math.min(1, Math.max(0, anchorY / docH)), 0.75)
         });
       }
 
