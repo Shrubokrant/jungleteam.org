@@ -1,7 +1,8 @@
 /* Jungle foliage frame (side-oriented, layered, physical).
  *
- * Big leaves grow inward from each page gutter down the whole page, each pivoting
- * around its stem. They scroll with the page, so new leaves come into view as you
+ * Leaves hang from the canopy at the top of the page; below the first screen, big
+ * side leaves grow inward from each gutter, sparse and small at first and denser and
+ * wider the deeper the page goes. Each pivots around its stem. They scroll with the page, so new leaves come into view as you
  * go down, and they get darker the deeper they sit (DEPTH_DARK).
  * Several overlapping layers per side, every leaf full-colour with a hard
  * screen-space drop-shadow so overlapping shapes stay readable. Lianas hang from
@@ -171,14 +172,30 @@
       // gutter — so they don't balloon on ultrawide or vanish on laptops. place() still clamps to
       // the gutter so they never cross the content; count scales with viewport height for density.
       var baseReach = Math.min(Math.max(vh * 0.30, 150), 320);
+      // Top of the page: only leaves hanging down from the canopy, stems along the top.
+      var hang = Math.max(5, Math.round(zone / 35));
+      for (var h = 0; h < hang; h++) {
+        var hx = edge + (isLeft ? 1 : -1) * zone * (h + rr(0.1, 0.9)) / hang * 0.85;
+        var hy = headH + rr(-30, vh * 0.18);
+        var hl = LAYERS[Math.floor(rnd() * LAYERS.length) % LAYERS.length];
+        place(pick(LEAVES), "leaf", hl, hx, hy, (isLeft ? 90 : -90) + qStep(25, 5),
+              baseReach * hl.sizeFrac * LEAF_SCALE * rr(0.75, 1.15));
+      }
+
+      // Below the first screen, side leaves ramp in: rare and small near the top,
+      // denser and reaching further into the gutter the deeper the page goes.
+      var START = vh * 0.55;
       LAYERS.forEach(function (layer) {
-        var count = Math.max(2, Math.round(layer.count * docH / 850));
+        var count = Math.max(2, Math.round(layer.count * 1.5 * docH / 850));
         var span = docH / count;
         for (var i = 0; i < count; i++) {
+          var anchorY = (i + 0.5) * span + rr(-span * 0.35, span * 0.35);
+          if (anchorY < START) continue;
+          var ramp = Math.min(1, (anchorY - START) / Math.max(1, docH * 0.75 - START));   // 0 near the top, 1 deep down
+          if (rnd() > 0.2 + 0.8 * ramp) continue;                    // density
           var push = (EDGE_PUSH + rr(0, 60)) * LEAF_SCALE;           // hide the stem/base off-screen
           var anchorX = edge + (isLeft ? -push : push);
-          var anchorY = (i + 0.5) * span + rr(-span * 0.35, span * 0.35);
-          var desired = baseReach * layer.sizeFrac * LEAF_SCALE * (1 + qStep(0.20, 0.10));
+          var desired = baseReach * layer.sizeFrac * LEAF_SCALE * (0.6 + 0.7 * ramp) * (1 + qStep(0.20, 0.10));
           place(pick(LEAVES), "leaf", layer, anchorX, anchorY, qStep(30, 10), desired);
         }
       });
