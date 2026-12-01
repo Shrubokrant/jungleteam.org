@@ -267,22 +267,19 @@
   else document.addEventListener("DOMContentLoaded", init);
 })();
 
-/* Liana dividers: fills every .liana-sep with 2-3 vines on their own random paths
- * (smooth curves through random points, not a repeating wave), each carrying leaves
- * at random angles. Redrawn when the width changes. */
+/* Liana dividers: fills every .liana-sep with 2-3 bare woody vines on their own random
+ * paths (smooth curves through random points, not a repeating wave): bark-brown with a
+ * lit upper edge, ring marks along the stem, a few knots and curling tendrils.
+ * Redrawn when the width changes. */
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
-  var GREENS = ["#1A6E2C", "#24803a", "#3F9A34", "#56a43a"];
-  var LEAF = "M0,0 C5,-7 18,-9 28,0 C18,9 5,7 0,0 Z";
-  var HEART = "M0,0 C6,-10 16,-14 24,-8 C30,-3 30,3 24,8 C16,14 6,10 0,0 Z";
   var STRANDS = [
-    { w: 9, col: "#2f531c", hi: "#6f9440", leafEvery: 16, scale: 1.2 },
-    { w: 6, col: "#27481a", hi: null, leafEvery: 26, scale: 1.0 },
-    { w: 4, col: "#21421a", hi: null, leafEvery: 34, scale: 0.85 }
+    { w: 9, base: "#3b3220", lit: "#6e6040", ring: "#261f12" },
+    { w: 6, base: "#352d1d", lit: "#5f5437", ring: "#231c10" },
+    { w: 4, base: "#2f2819", lit: "#544a31", ring: null }
   ];
   function rr(a, b) { return a + (b - a) * Math.random(); }
-  function pick(a) { return a[Math.floor(Math.random() * a.length)]; }
 
   // smooth curve through points (Catmull-Rom converted to cubic Beziers)
   function curve(p) {
@@ -301,12 +298,6 @@
     if (parent) parent.appendChild(n);
     return n;
   }
-  function leaf(g, x, y, ang, sc) {
-    var t = el("g", { transform: "translate(" + x.toFixed(1) + "," + y.toFixed(1) + ") rotate(" + ang.toFixed(0) + ") scale(" + sc.toFixed(2) + ")" }, g);
-    el("path", { d: Math.random() < 0.25 ? HEART : LEAF, fill: pick(GREENS) }, t);
-    el("path", { d: "M1,-0.6 C8,-6 18,-7 27,-0.4 C18,-2.4 8,-1.8 1,-0.6 Z", fill: Math.random() < 0.4 ? "#B2D65C" : "#6fb446", opacity: ".8" }, t);
-    el("path", { d: "M1,0 L23,0", stroke: "#0f3a1a", "stroke-width": "1", opacity: ".55" }, t);
-  }
 
   function draw(box) {
     var W = box.clientWidth, H = box.clientHeight;
@@ -314,31 +305,36 @@
     box.innerHTML = "";
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "none" }, box);
     var n = 2 + (Math.random() < 0.6 ? 1 : 0);
-    var order = STRANDS.slice(0, n).reverse();      // thin strands behind, thick in front
-    order.forEach(function (st) {
-      // random path: points every 140-320px, heights anywhere in the band, ends off-screen
-      var pts = [], x = -rr(20, 120);
-      var y = rr(H * 0.2, H * 0.7);
+    STRANDS.slice(0, n).reverse().forEach(function (st) {      // thin strands behind
+      var pts = [], x = -rr(20, 120), y = rr(H * 0.25, H * 0.7);
       while (x < W + 120) {
         pts.push([x, y]);
         x += rr(140, 320);
-        y = Math.min(H * 0.85, Math.max(H * 0.12, y + rr(-55, 55)));
+        y = Math.min(H * 0.82, Math.max(H * 0.18, y + rr(-50, 50)));
       }
       pts.push([x, y]);
-      var d = curve(pts);
-      var g = el("g", {}, svg);
-      var path = el("path", { d: d, fill: "none", stroke: st.col, "stroke-width": st.w, "stroke-linecap": "round" }, g);
-      if (st.hi) el("path", { d: d, fill: "none", stroke: st.hi, "stroke-width": 2.2, "stroke-linecap": "round", opacity: ".7", transform: "translate(0,-2.5)" }, g);
-      var len = path.getTotalLength(), s = rr(0, st.leafEvery);
-      while (s < len) {
-        var p = path.getPointAtLength(s);
-        if (p.x > -20 && p.x < W + 20) {
-          var k = Math.random() < 0.3 ? 2 : 1;
-          for (var j = 0; j < k; j++) leaf(g, p.x + rr(-3, 3), p.y + rr(-2, 2), rr(0, 360), st.scale * rr(0.65, 1.25));
-          if (st.hi && Math.random() < 0.06)
-            el("path", { d: "M" + p.x.toFixed(1) + "," + p.y.toFixed(1) + " c4,10 -7,18 -1,26 c5,6 11,1 7,-4", fill: "none", stroke: "#5c8a30", "stroke-width": "1.8", "stroke-linecap": "round" }, g);
+      var d = curve(pts), g = el("g", {}, svg);
+      var stem = el("path", { d: d, fill: "none", stroke: st.base, "stroke-width": st.w, "stroke-linecap": "round" }, g);
+      // light from above: a thin lit edge on the upper side
+      el("path", { d: d, fill: "none", stroke: st.lit, "stroke-width": Math.max(1.2, st.w * 0.28), "stroke-linecap": "round",
+                   transform: "translate(0," + (-st.w * 0.3).toFixed(1) + ")", opacity: ".8" }, g);
+      // bark rings: short dark dashes across the stem
+      if (st.ring) el("path", { d: d, fill: "none", stroke: st.ring, "stroke-width": st.w * 0.9,
+                               "stroke-dasharray": "1.6 " + rr(9, 14).toFixed(1), opacity: ".55" }, g);
+      var len = stem.getTotalLength(), s = rr(60, 200);
+      while (s < len - 20) {
+        var p = stem.getPointAtLength(s);
+        if (p.x > 0 && p.x < W) {
+          if (Math.random() < 0.5) {   // knot
+            el("ellipse", { cx: p.x.toFixed(1), cy: p.y.toFixed(1), rx: (st.w * 0.75).toFixed(1), ry: (st.w * 0.6).toFixed(1), fill: st.base }, g);
+            el("ellipse", { cx: p.x.toFixed(1), cy: (p.y - st.w * 0.2).toFixed(1), rx: (st.w * 0.35).toFixed(1), ry: (st.w * 0.22).toFixed(1), fill: st.lit, opacity: ".6" }, g);
+          } else {                     // curling tendril
+            var sx = Math.random() < 0.5 ? -1 : 1;
+            el("path", { d: "M" + p.x.toFixed(1) + "," + p.y.toFixed(1) + " c" + (4 * sx) + ",10 " + (-7 * sx) + ",18 " + (-1 * sx) + ",26 c" + (5 * sx) + ",6 " + (11 * sx) + ",1 " + (7 * sx) + ",-4",
+                         fill: "none", stroke: st.lit, "stroke-width": "1.6", "stroke-linecap": "round", opacity: ".8" }, g);
+          }
         }
-        s += st.leafEvery * rr(0.5, 1.5);
+        s += rr(140, 320);
       }
     });
     box.dataset.w = W;
