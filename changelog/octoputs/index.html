@@ -9,7 +9,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/foliage.css">
+    <link rel="stylesheet" href="/foliage.css?v=20261201">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
         :root {
@@ -39,9 +39,6 @@
         nav a:hover { color: var(--accent); background: var(--accent-glow); text-decoration: none; }
         .hero {
             text-align: center; padding: 4.5rem 2rem 2.5rem;
-            background:
-                radial-gradient(ellipse at 50% 0%, rgba(102,203,52,0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 90%, rgba(35,92,7,0.2) 0%, transparent 40%);
         }
         .hero h1 { font-size: 2.6rem; font-weight: 800; color: var(--white); margin-bottom: 0.6rem; line-height: 1.12; }
         .hero h1 em { font-style: normal; color: var(--accent); }
@@ -111,6 +108,7 @@
     <p class="tagline">Everything that changed in Octoputs, newest first.</p>
 </div>
 
+<div class="liana-sep" aria-hidden="true"></div>
 <main>
 <p class="missing" id="missing"></p>
 <div class="versions"><a href="#v1.0.0">1.0.0</a></div>
@@ -212,7 +210,7 @@ Moon Astronaut: the astronaut now runs on Octoputs Character.
 </footer>
 
 <script>window.__JUNGLE_FOLIAGE__ = { contentMaxWidth: 900, minGutter: 60, edgePush: 40, leafScale: 1.0 };</script>
-<script src="/foliage.js"></script>
+<script src="/foliage.js?v=20261201"></script>
 <script>
 (function () {
     var hash = decodeURIComponent(location.hash.slice(1));

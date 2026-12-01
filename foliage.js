@@ -331,10 +331,15 @@
     var n = 2 + (Math.random() < 0.6 ? 1 : 0);
     STRANDS.slice(0, n).reverse().forEach(function (st) {      // thin strands behind
       var pts = [], x = -rr(20, 120), y = rr(H * 0.25, H * 0.7);
+      // never straight: every step rises or falls by at least 22px, mostly alternating
+      var lo = H * 0.18, hi = H * 0.82, dir = Math.random() < 0.5 ? -1 : 1;
       while (x < W + 120) {
         pts.push([x, y]);
-        x += rr(140, 320);
-        y = Math.min(H * 0.82, Math.max(H * 0.18, y + rr(-50, 50)));
+        x += rr(130, 260);
+        if (Math.random() < 0.75) dir = -dir;
+        var ny = y + dir * rr(22, 55);
+        if (ny < lo || ny > hi) { dir = -dir; ny = y + dir * rr(22, 55); }
+        y = Math.min(hi, Math.max(lo, ny));
       }
       pts.push([x, y]);
       var g = el("g", {}, svg);
@@ -376,4 +381,48 @@
   window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(drawAll, 250); }, { passive: true });
   if (document.readyState !== "loading") drawAll(true);
   else document.addEventListener("DOMContentLoaded", function () { drawAll(true); });
+})();
+
+/* Sun rays: a page-wide layer of light shafts behind the content, with the warm canopy
+ * glow at the top. Each ray breathes on its own cycle (CSS). The layer drifts up at 35%
+ * of the scroll speed and fades from full at the top of the page to almost nothing at
+ * the bottom. */
+(function () {
+  "use strict";
+  var RAYS = [
+    "--x:6%;--w:70px;--a:0.20;--k:-24deg;--d:9.1s;--t:0s",
+    "--x:17%;--w:140px;--a:0.26;--k:-21deg;--d:12.7s;--t:-3s",
+    "--x:31%;--w:46px;--a:0.16;--k:-26deg;--d:7.3s;--t:-5s",
+    "--x:44%;--w:190px;--a:0.22;--k:-22deg;--d:14.9s;--t:-2s",
+    "--x:58%;--w:60px;--a:0.20;--k:-25deg;--d:8.6s;--t:-6s",
+    "--x:68%;--w:120px;--a:0.26;--k:-20deg;--d:11.3s;--t:-1s",
+    "--x:81%;--w:80px;--a:0.16;--k:-23deg;--d:10.2s;--t:-4s",
+    "--x:92%;--w:150px;--a:0.20;--k:-21deg;--d:13.4s;--t:-7s"
+  ];
+  function init() {
+    var layer = document.createElement("div");
+    layer.className = "sunrays";
+    layer.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < RAYS.length; i++) {
+      var r = document.createElement("i");
+      r.setAttribute("style", RAYS[i]);
+      layer.appendChild(r);
+    }
+    document.body.insertBefore(layer, document.body.firstChild);
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches, queued = false;
+    function update() {
+      queued = false;
+      var y = window.scrollY || 0;
+      var range = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      var depth = Math.min(1, y / range);
+      layer.style.transform = still ? "" : "translate3d(0," + (-Math.min(y * 0.35, window.innerHeight * 0.7)).toFixed(1) + "px,0)";
+      layer.style.opacity = (1 - 0.94 * Math.pow(depth, 1.8)).toFixed(3);
+    }
+    function ask() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask, { passive: true });
+    update();
+  }
+  if (document.readyState !== "loading") init();
+  else document.addEventListener("DOMContentLoaded", init);
 })();

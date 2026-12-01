@@ -55,3 +55,42 @@
 .liana-sep svg { display: block; width: 100%; height: 100%; overflow: visible; }
 /* room for the hanging leaves above the footer links; the footer must not paint over the vine */
 .liana-sep + footer { padding-top: 3.5rem; position: relative; z-index: auto; background: transparent; }
+
+/* Sun shafts through the canopy: each ray has its own width, slant and
+   breathing cycle, so the light flickers like leaves moving overhead.
+   The layer sits behind the page and drifts up slower than the content
+   (parallax), bright at the top of the page and fading out further down. */
+.sunrays {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 170vh;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  will-change: transform, opacity;
+  background: radial-gradient(ellipse 70% 30% at 50% 0%, rgba(255,180,80,.14) 0%, transparent 70%);
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.7) 45%, transparent 90%);
+  mask-image: linear-gradient(180deg, #000 0%, rgba(0,0,0,.7) 45%, transparent 90%);
+}
+.sunrays i {
+  position: absolute;
+  top: -15%;
+  height: 130%;
+  left: var(--x);
+  width: var(--w);
+  background: linear-gradient(90deg, transparent, rgba(255,232,160,var(--a)) 50%, transparent);
+  transform-origin: 50% 0;
+  transform: skewX(var(--k));
+  animation: sunray var(--d) ease-in-out var(--t) infinite alternate;
+}
+@keyframes sunray {
+  0%   { opacity: .25; transform: skewX(var(--k)) scaleX(.55); }
+  35%  { opacity: 1;   transform: skewX(var(--k)) scaleX(1.2); }
+  60%  { opacity: .55; transform: skewX(var(--k)) scaleX(.8); }
+  100% { opacity: .9;  transform: skewX(var(--k)) scaleX(1.05); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sunrays i { animation: none; opacity: .7; }
+}
