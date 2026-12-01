@@ -90,10 +90,10 @@
     el.style.top = (o.anchorY - H * pivY) + "px";
     el.style.width = W + "px";
     el.style.zIndex = o.z;
-    // hard, screen-space shadow (wrapper isn't rotated) + per-layer brightness for depth
+    // soft, screen-space shadow (wrapper isn't rotated) + per-layer brightness for depth
     var s = o.reach;
     el.style.filter = "drop-shadow(" + (s * 0.05).toFixed(1) + "px " + (s * 0.06).toFixed(1) +
-      "px " + (s * 0.012).toFixed(1) + "px rgba(0,0,0,.82)) brightness(" + o.bright + ")";
+      "px " + (s * 0.03).toFixed(1) + "px rgba(5,12,0,.6)) brightness(" + o.bright + ")";
 
     var img = document.createElement("img");
     img.src = new URL(o.name + ".svg", BASE).href;

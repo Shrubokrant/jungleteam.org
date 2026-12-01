@@ -13,19 +13,19 @@
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
         :root {
-            --bg: #222222;
-            --bg-card: #353535;
-            --bg-elevated: #222222;
-            --border: #353535;
+            --bg: #16241a;
+            --bg-card: #1f3024;
+            --bg-elevated: #16241a;
+            --border: #304735;
             --border-hover: #66CB34;
             --accent: #66CB34;
             --accent-dim: #349505;
             --accent-glow: rgba(102,203,52,0.10);
             --accent-glow-strong: rgba(102,203,52,0.18);
-            --text: #F0F0F0;
-            --text-secondary: #999999;
-            --text-muted: #999999;
-            --white: #F0F0F0;
+            --text: #F6F3E9;
+            --text-secondary: #BDBFA6;
+            --text-muted: #BDBFA6;
+            --white: #F6F3E9;
             --vine: #349505;
             --leaf-dark: #235C07;
             --leaf-mid: #349505;
@@ -60,7 +60,7 @@
             justify-content: space-between;
             align-items: center;
             padding: 1.1rem 3rem;
-            background: rgba(34,34,34,0.92);
+            background: rgba(22,36,26,0.92);
             border-bottom: 1px solid var(--border);
             position: sticky;
             top: 0;
@@ -94,7 +94,7 @@
             position: relative;
             overflow: visible;
             background:
-                radial-gradient(ellipse at 50% 0%, rgba(102,203,52,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse 70% 60% at 50% 0%, rgba(255,180,80,0.14) 0%, transparent 70%),
                 radial-gradient(ellipse at 80% 90%, rgba(35,92,7,0.2) 0%, transparent 40%),
                 radial-gradient(ellipse at 15% 85%, rgba(35,92,7,0.15) 0%, transparent 35%);
         }
@@ -122,6 +122,17 @@
         .hero-canopy .ln.v1 { filter: hue-rotate(15deg) saturate(1.2); }
         /* Dark leaf — shift toward #349505 */
         .hero-canopy .ln.v2 { filter: hue-rotate(15deg) saturate(1.2) brightness(0.5); }
+        /* Sun shafts through the canopy */
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: repeating-linear-gradient(112deg, transparent 0 90px, rgba(255,236,170,0.06) 90px 150px, transparent 150px 260px);
+            -webkit-mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+            mask-image: linear-gradient(180deg, #000 0%, transparent 85%);
+            pointer-events: none;
+            z-index: 0;
+        }
         /* Bottom vine border */
         .hero::after {
             content: '';
@@ -316,7 +327,7 @@
             justify-content: center;
             position: relative;
             overflow: hidden;
-            background: linear-gradient(145deg, #222222, #353535);
+            background: linear-gradient(145deg, #16241a, #1f3024);
         }
         .card-image img {
             width: 100%;
