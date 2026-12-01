@@ -275,9 +275,8 @@
 })();
 
 /* Liana dividers: fills every .liana-sep with 2-3 bare woody vines on their own random
- * paths (smooth curves through random points, not a repeating wave): bark-brown, lit
- * along the upper edge and shaded underneath, swelling and pinching along its length,
- * with broken fibre streaks.
+ * paths (smooth curves through random points, not a repeating wave): flat bark-brown
+ * with a lit upper band, gently swelling and thinning along its length.
  * Redrawn when the width changes. */
 (function () {
   "use strict";
@@ -323,14 +322,14 @@
       pts.push([x, y]);
       var g = el("g", {}, svg);
       // sample the centre line, then build the vine as a filled shape whose thickness
-      // swells and pinches along its length (three noise waves at different scales)
+      // swells and thins gently along its length (two long, slow waves)
       var guide = el("path", { d: curve(pts), fill: "none" }, g);
       var len = guide.getTotalLength(), c = [];
-      var f1 = rr(0, 6.3), f2 = rr(0, 6.3), f3 = rr(0, 6.3);
-      for (var u = 0; u <= len; u += 4) {
+      var f1 = rr(0, 6.3), f2 = rr(0, 6.3);
+      for (var u = 0; u <= len; u += 3) {
         var q = guide.getPointAtLength(u), q2 = guide.getPointAtLength(Math.min(len, u + 2));
         var tx = q2.x - q.x, ty = q2.y - q.y, tl = Math.sqrt(tx * tx + ty * ty) || 1;
-        var wv = st.w * (1 + 0.28 * Math.sin(u / 41 + f1) + 0.14 * Math.sin(u / 13 + f2) + 0.07 * Math.sin(u / 4.7 + f3));
+        var wv = st.w * (1 + 0.22 * Math.sin(u / 90 + f1) + 0.1 * Math.sin(u / 37 + f2));
         c.push({ x: q.x, y: q.y, nx: ty / tl, ny: -tx / tl, w: Math.max(st.w * 0.45, wv) });   // n points up
       }
       guide.remove();
@@ -344,19 +343,9 @@
         }
         return "M" + top.join(" L") + " L" + bot.reverse().join(" L") + " Z";
       }
-      el("path", { d: band(-0.5, 0.5), fill: st.base }, g);                     // body
-      el("path", { d: band(-0.5, -0.18), fill: st.lit, opacity: ".75" }, g);    // lit upper side
-      el("path", { d: band(0.22, 0.5), fill: st.ring || "#221c10", opacity: ".6" }, g);  // shaded underside
-      // bark fibres: a few thin streaks running along the vine, broken at random lengths
-      for (var f = 0; f < 3; f++) {
-        var k = rr(-0.3, 0.3), dash = [], tot = 0;
-        while (tot < len) { var on = rr(14, 70), off = rr(6, 40); dash.push(on.toFixed(0), off.toFixed(0)); tot += on + off; }
-        var line = [];
-        for (var i = 0; i < c.length; i++) line.push((c[i].x + c[i].nx * c[i].w * -k).toFixed(1) + "," + (c[i].y + c[i].ny * c[i].w * -k).toFixed(1));
-        el("path", { d: "M" + line.join(" L"), fill: "none", stroke: f === 0 ? st.lit : (st.ring || "#221c10"),
-                     "stroke-width": (st.w * rr(0.08, 0.16)).toFixed(2), "stroke-dasharray": dash.join(" "),
-                     "stroke-linecap": "round", opacity: f === 0 ? ".45" : ".5" }, g);
-      }
+      // flat paper-cut look like the leaves: one body colour and one lit band on top
+      el("path", { d: band(-0.5, 0.5), fill: st.base }, g);
+      el("path", { d: band(-0.5, -0.2), fill: st.lit, opacity: ".7" }, g);
     });
     box.dataset.w = W;
   }
