@@ -190,6 +190,23 @@
         }
       });
 
+      // Bottom of the page: leaves grow up from the ground and reach inward beside the
+      // footer, stopping short of its centred links.
+      var CLEAR = Math.min(vw * 0.3, 420);                 // half-width kept free around the centre
+      var inner = vw / 2 - CLEAR;                           // how far in from the edge they may reach
+      if (inner > zone) {
+        var nGround = Math.round(inner / 40);
+        for (var gi = 0; gi < nGround; gi++) {
+          var reachG = baseReach * LEAF_SCALE * rr(0.55, 1.0);
+          var lean = rr(5, 45);                             // lean inward
+          var off = rr(0, Math.max(0, inner - reachG * (Math.sin(lean * Math.PI / 180) + 0.45)));
+          var gl = LAYERS[Math.floor(rnd() * LAYERS.length) % LAYERS.length];
+          addItem({ name: pick(LEAVES), kind: "leaf", pivot: "50% 100%",
+                    anchorX: edge + (isLeft ? off : -off), anchorY: docH + rr(0, 25), reach: reachG,
+                    baseAngle: isLeft ? lean : -lean, bright: gl.bright, z: gl.z, depth: DEPTH_DARK + 0.1 });
+        }
+      }
+
       // a few lianas hanging from the top of the gutter
       var n = Math.max(1, Math.round(zone / 200));
       for (var l = 0; l < n; l++) {
