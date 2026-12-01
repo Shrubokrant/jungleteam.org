@@ -36,4 +36,12 @@ if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload foliage.js"; exit 1 }
 scp -i $key -r "$here\foliage" "${server}:${remote}/"
 if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload foliage/"; exit 1 }
 
+# Changelog pages and the editor's What's New feed. Both folders are generated in the Jungle dev
+# repo (python Tools/changelog/changelog.py publish-web); do not edit them here.
+scp -i $key -r "$here\changelog" "${server}:${remote}/"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload changelog/"; exit 1 }
+
+scp -i $key -r "$here\news" "${server}:${remote}/"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload news/"; exit 1 }
+
 Write-Host "Done. https://jungleteam.org" -ForegroundColor Green

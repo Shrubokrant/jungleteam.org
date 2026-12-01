@@ -1,0 +1,36 @@
+{
+  "updated": "2026-12-01",
+  "items": [
+    {
+      "id": "octoputs-launch",
+      "hero": true,
+      "plugin": "octoputs",
+      "title": "Octoputs is out!",
+      "text": "My game-feel-centric movement toolkit for Unity. Drag and drop, carry, snap, stack, attach, and move anything by transform, physics, joints or IK.",
+      "emphasis": "As a Jungle customer, you get 30% off!",
+      "color": "#6B4FC7",
+      "image": "octoputs-launch.jpg",
+      "link": "https://assetstore.unity.com/packages/slug/328105",
+      "linkLabel": "See Octoputs on the Asset Store"
+    },
+    {
+      "id": "octoputs-demos",
+      "plugin": "octoputs",
+      "title": "Play the Octoputs examples in your browser",
+      "text": "The example scenes that ship with Octoputs, built for the web: a factory line, a card game, Sims-style placement and more. Nothing to install.",
+      "image": "octoputs-demos.jpg",
+      "link": "https://jungleteam.org/demos/octoputs/",
+      "linkLabel": "Open the demos"
+    },
+    {
+      "id": "grabbit-2",
+      "plugin": "grabbit-2",
+      "access": "grabbit",
+      "title": "Grabbit 2: physics placement in the Scene view",
+      "text": "Select, create, place, arrange and scatter objects with real physics while you edit, with collider creation built in.",
+      "image": "grabbit-2.jpg",
+      "link": "https://assetstore.unity.com/packages/tools/level-design/grabbit-2-physics-placement-collider-generation-386736",
+      "linkLabel": "See Grabbit 2 on the Asset Store"
+    }
+  ]
+}
