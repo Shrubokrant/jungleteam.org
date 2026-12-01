@@ -1,6 +1,9 @@
 /* Jungle foliage frame (side-oriented, layered, physical).
  *
- * Big leaves grow inward from each page gutter, each pivoting around its stem.
+ * Lianas hang alone at the top of the page; just below, big side leaves grow
+ * inward from each gutter, sparse and small at first and denser and
+ * wider the deeper the page goes. Each pivots around its stem. They scroll with the page, so new leaves come into view as you
+ * go down, and they get darker the deeper they sit (DEPTH_DARK).
  * Several overlapping layers per side, every leaf full-colour with a hard
  * screen-space drop-shadow so overlapping shapes stay readable. Lianas hang from
  * the top corners. Nothing crosses into the content grid, and the overlay is
@@ -46,6 +49,10 @@
   var EDGE_PUSH = CFG.edgePush != null ? CFG.edgePush : 70;       // px the stem is pushed off-screen
   var LEAF_SCALE = CFG.leafScale != null ? CFG.leafScale : 0.7;   // overall leaf size
   // torsion-spring constants (degrees, seconds)
+  // brightness at the very bottom of the page, relative to the top (1 = no darkening)
+  var DEPTH_DARK = CFG.depthDark != null ? CFG.depthDark : 0.42;
+  // brightness at the very top of the page: sunlit canopy
+  var TOP_LIT = CFG.topLit != null ? CFG.topLit : 1.25;
   var STIFF = 40, DAMP = 5, SCROLL_SWAY = 3.5, SCROLL_FREQ = 3.0, MOUSE_K = 200, MAX_SWING = 14;
   // while scrolling, leaves get an extra SCROLL_SWAY-deg oscillation at SCROLL_FREQ rad/s (~2s period)
 
@@ -78,7 +85,7 @@
     return m;
   }
 
-  var root = null, items = [], raf = null;
+  var root = null, items = [], raf = null, builtH = 0;
 
   function addItem(o) {
     var aspect = ASPECT[o.name];
@@ -93,7 +100,7 @@
     // soft, screen-space shadow (wrapper isn't rotated) + per-layer brightness for depth
     var s = o.reach;
     el.style.filter = "drop-shadow(" + (s * 0.05).toFixed(1) + "px " + (s * 0.06).toFixed(1) +
-      "px " + (s * 0.03).toFixed(1) + "px rgba(5,12,0,.6)) brightness(" + o.bright + ")";
+      "px " + (s * 0.03).toFixed(1) + "px rgba(5,12,0,.6)) brightness(" + (o.bright * o.depth).toFixed(3) + ")";
 
     var img = document.createElement("img");
     img.src = new URL(o.name + ".svg", BASE).href;
@@ -105,7 +112,7 @@
 
     items.push({
       img: img, kind: o.kind, base: o.baseAngle,
-      ax: o.anchorX, ay: o.anchorY, reach: o.reach,
+      el: el, ax: o.anchorX, ay: o.anchorY, reach: o.reach,
       theta: 0, omega: 0,
       idleAmp: rr(1.4, 3.0), idleSpd: rr(0.4, 0.9), phase: rr(0, 6.28),
       kick: (rnd() * 2 - 1) * (0.6 + o.bright)   // front leaves react a bit more
@@ -124,11 +131,14 @@
     seed = BASE_SEED;       // same arrangement across resizes within a page load
     if (root) root.remove();
     items = [];
+    var vw = window.innerWidth, vh = window.innerHeight;
+    // measured before the layer exists, so the layer never feeds its own height back
+    var docH = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight, vh);
     root = document.createElement("div");
     root.id = "jungle-foliage";
+    root.style.height = docH + "px";
     document.body.appendChild(root);
-
-    var vw = window.innerWidth, vh = window.innerHeight;
+    builtH = docH;
     var rect;
     var t = TARGET_SEL && document.querySelector(TARGET_SEL);
     if (t) { var r = t.getBoundingClientRect(); rect = { left: r.left, right: r.right }; }
@@ -153,7 +163,8 @@
         addItem({
           name: name, kind: kind, pivot: kind === "liana" ? "50% 0%" : "50% 100%",
           anchorX: anchorX, anchorY: anchorY, reach: reach,
-          baseAngle: (kind === "liana" ? 0 : orient) + dev, bright: layer.bright, z: layer.z
+          baseAngle: (kind === "liana" ? 0 : orient) + dev, bright: layer.bright, z: layer.z,
+          depth: TOP_LIT + (DEPTH_DARK - TOP_LIT) * Math.pow(Math.min(1, Math.max(0, anchorY / docH)), 0.75)
         });
       }
 
@@ -161,17 +172,40 @@
       // gutter — so they don't balloon on ultrawide or vanish on laptops. place() still clamps to
       // the gutter so they never cross the content; count scales with viewport height for density.
       var baseReach = Math.min(Math.max(vh * 0.30, 150), 320);
+      // Top of the page: only the hanging lianas. Side leaves ramp in just below: rare and small at first,
+      // denser and reaching further into the gutter the deeper the page goes.
+      var START = vh * 0.3;
       LAYERS.forEach(function (layer) {
-        var count = Math.max(2, Math.round(layer.count * vh / 850));
-        var span = vh / count;
+        var count = Math.max(2, Math.round(layer.count * 1.5 * docH / 850));
+        var span = docH / count;
         for (var i = 0; i < count; i++) {
+          var anchorY = (i + 0.5) * span + rr(-span * 0.35, span * 0.35);
+          if (anchorY < START) continue;
+          var ramp = Math.min(1, (anchorY - START) / Math.max(1, docH * 0.55 - START));   // 0 near the top, 1 deep down
+          if (rnd() > 0.35 + 0.65 * ramp) continue;                    // density
           var push = (EDGE_PUSH + rr(0, 60)) * LEAF_SCALE;           // hide the stem/base off-screen
           var anchorX = edge + (isLeft ? -push : push);
-          var anchorY = (i + 0.5) * span + rr(-span * 0.35, span * 0.35);
-          var desired = baseReach * layer.sizeFrac * LEAF_SCALE * (1 + qStep(0.20, 0.10));
+          var desired = baseReach * layer.sizeFrac * LEAF_SCALE * (0.7 + 0.6 * ramp) * (1 + qStep(0.20, 0.10));
           place(pick(LEAVES), "leaf", layer, anchorX, anchorY, qStep(30, 10), desired);
         }
       });
+
+      // Bottom of the page: leaves grow up from the ground and reach inward beside the
+      // footer, stopping short of its centred links.
+      var CLEAR = Math.min(vw * 0.3, 420);                 // half-width kept free around the centre
+      var inner = vw / 2 - CLEAR;                           // how far in from the edge they may reach
+      if (inner > zone) {
+        var nGround = Math.round(inner / 40);
+        for (var gi = 0; gi < nGround; gi++) {
+          var reachG = baseReach * LEAF_SCALE * rr(0.55, 1.0);
+          var lean = rr(5, 45);                             // lean inward
+          var off = rr(0, Math.max(0, inner - reachG * (Math.sin(lean * Math.PI / 180) + 0.45)));
+          var gl = LAYERS[Math.floor(rnd() * LAYERS.length) % LAYERS.length];
+          addItem({ name: pick(LEAVES), kind: "leaf", pivot: "50% 100%",
+                    anchorX: edge + (isLeft ? off : -off), anchorY: docH + rr(0, 25), reach: reachG,
+                    baseAngle: isLeft ? lean : -lean, bright: gl.bright, z: gl.z, depth: DEPTH_DARK + 0.1 });
+        }
+      }
 
       // a few lianas hanging from the top of the gutter
       var n = Math.max(1, Math.round(zone / 200));
@@ -204,19 +238,22 @@
     scrollActivity = Math.max(scrollActivity * 0.92, Math.min(1, scrollAccum / 45));
     scrollAccum = 0;
 
+    var sy = window.scrollY || 0, vh = window.innerHeight, pmy = my + sy;
     for (var i = 0; i < items.length; i++) {
       var it = items[i];
+      // only leaves on or near the screen move; the rest keep their last pose
+      if (it.ay + it.reach < sy - 200 || it.ay - it.reach > sy + vh + 200) continue;
       // torsion spring (mouse wind only): restoring + damping
       var accel = -STIFF * it.theta - DAMP * it.omega;
       it.omega += accel * dt;
       // mouse wind: push the tip away from the cursor
       if (mx > -9e3) {
         var dir = tipDir(it, it.base + it.theta);
-        var ddx = (it.ax + dir.x * it.reach * 0.55) - mx, ddy = (it.ay + dir.y * it.reach * 0.55) - my;
+        var ddx = (it.ax + dir.x * it.reach * 0.55) - mx, ddy = (it.ay + dir.y * it.reach * 0.55) - pmy;
         var d = Math.sqrt(ddx * ddx + ddy * ddy);
         if (d < MOUSE_R) {
           var f = 1 - d / MOUSE_R;
-          var cross = dir.x * (my - it.ay) - dir.y * (mx - it.ax);
+          var cross = dir.x * (pmy - it.ay) - dir.y * (mx - it.ax);
           it.omega += -(cross >= 0 ? 1 : -1) * f * MOUSE_K * dt;
         }
       }
@@ -238,12 +275,153 @@
 
   var rt = null;
   window.addEventListener("resize", function () { clearTimeout(rt); rt = setTimeout(build, 200); }, { passive: true });
+  // the page grows as images and fonts load: rebuild when its height really changes
+  if (window.ResizeObserver) new ResizeObserver(function () {
+    var h = Math.max(document.documentElement.scrollHeight, document.body.scrollHeight);
+    if (root && Math.abs(h - builtH) > 40) { clearTimeout(rt); rt = setTimeout(build, 200); }
+  }).observe(document.body);
   document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
 
   function init() {
     build();
     if (REDUCE) { for (var i = 0; i < items.length; i++) items[i].img.style.transform = "rotate(" + items[i].base + "deg)"; return; }
     start();
+  }
+  if (document.readyState !== "loading") init();
+  else document.addEventListener("DOMContentLoaded", init);
+})();
+
+/* Liana dividers: fills every .liana-sep with 2-3 bare woody vines on their own random
+ * paths (smooth curves through random points, not a repeating wave): flat bark-brown
+ * with a lit upper band, gently swelling and thinning along its length.
+ * Redrawn when the width changes. */
+(function () {
+  "use strict";
+  var NS = "http://www.w3.org/2000/svg";
+  var STRANDS = [
+    { w: 9, base: "#3b3220", lit: "#6e6040", ring: "#261f12" },
+    { w: 6, base: "#352d1d", lit: "#5f5437", ring: "#231c10" },
+    { w: 4, base: "#2f2819", lit: "#544a31", ring: null }
+  ];
+  function rr(a, b) { return a + (b - a) * Math.random(); }
+
+  // smooth curve through points (Catmull-Rom converted to cubic Beziers)
+  function curve(p) {
+    var d = "M" + p[0][0].toFixed(1) + "," + p[0][1].toFixed(1);
+    for (var i = 0; i < p.length - 1; i++) {
+      var a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
+      d += " C" + (b[0] + (c[0] - a[0]) / 6).toFixed(1) + "," + (b[1] + (c[1] - a[1]) / 6).toFixed(1) +
+           " " + (c[0] - (e[0] - b[0]) / 6).toFixed(1) + "," + (c[1] - (e[1] - b[1]) / 6).toFixed(1) +
+           " " + c[0].toFixed(1) + "," + c[1].toFixed(1);
+    }
+    return d;
+  }
+  function el(tag, attrs, parent) {
+    var n = document.createElementNS(NS, tag);
+    for (var k in attrs) n.setAttribute(k, attrs[k]);
+    if (parent) parent.appendChild(n);
+    return n;
+  }
+
+  function draw(box) {
+    var W = box.clientWidth, H = box.clientHeight;
+    if (!W) return;
+    box.innerHTML = "";
+    var svg = el("svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "none" }, box);
+    var n = 2 + (Math.random() < 0.6 ? 1 : 0);
+    STRANDS.slice(0, n).reverse().forEach(function (st) {      // thin strands behind
+      var pts = [], x = -rr(20, 120), y = rr(H * 0.25, H * 0.7);
+      // never straight: every step rises or falls by at least 22px, mostly alternating
+      var lo = H * 0.18, hi = H * 0.82, dir = Math.random() < 0.5 ? -1 : 1;
+      while (x < W + 120) {
+        pts.push([x, y]);
+        x += rr(130, 260);
+        if (Math.random() < 0.75) dir = -dir;
+        var ny = y + dir * rr(22, 55);
+        if (ny < lo || ny > hi) { dir = -dir; ny = y + dir * rr(22, 55); }
+        y = Math.min(hi, Math.max(lo, ny));
+      }
+      pts.push([x, y]);
+      var g = el("g", {}, svg);
+      // sample the centre line, then build the vine as a filled shape whose thickness
+      // swells and thins gently along its length (two long, slow waves)
+      var guide = el("path", { d: curve(pts), fill: "none" }, g);
+      var len = guide.getTotalLength(), c = [];
+      var f1 = rr(0, 6.3), f2 = rr(0, 6.3);
+      for (var u = 0; u <= len; u += 3) {
+        var q = guide.getPointAtLength(u), q2 = guide.getPointAtLength(Math.min(len, u + 2));
+        var tx = q2.x - q.x, ty = q2.y - q.y, tl = Math.sqrt(tx * tx + ty * ty) || 1;
+        var wv = st.w * (1 + 0.22 * Math.sin(u / 90 + f1) + 0.1 * Math.sin(u / 37 + f2));
+        c.push({ x: q.x, y: q.y, nx: ty / tl, ny: -tx / tl, w: Math.max(st.w * 0.45, wv) });   // n points up
+      }
+      guide.remove();
+      // closed shape between two offsets of the centre line (k = -0.5 upper edge .. 0.5 lower edge)
+      function band(k0, k1) {
+        var top = [], bot = [];
+        for (var i = 0; i < c.length; i++) {
+          var o = c[i];
+          top.push((o.x + o.nx * o.w * -k0).toFixed(1) + "," + (o.y + o.ny * o.w * -k0).toFixed(1));
+          bot.push((o.x + o.nx * o.w * -k1).toFixed(1) + "," + (o.y + o.ny * o.w * -k1).toFixed(1));
+        }
+        return "M" + top.join(" L") + " L" + bot.reverse().join(" L") + " Z";
+      }
+      // flat paper-cut look like the leaves: one body colour and one lit band on top
+      el("path", { d: band(-0.5, 0.5), fill: st.base }, g);
+      el("path", { d: band(-0.5, -0.2), fill: st.lit, opacity: ".7" }, g);
+    });
+    box.dataset.w = W;
+  }
+
+  function drawAll(force) {
+    var boxes = document.querySelectorAll(".liana-sep");
+    for (var i = 0; i < boxes.length; i++)
+      if (force || +boxes[i].dataset.w !== boxes[i].clientWidth) draw(boxes[i]);
+  }
+  var t = null;
+  window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(drawAll, 250); }, { passive: true });
+  if (document.readyState !== "loading") drawAll(true);
+  else document.addEventListener("DOMContentLoaded", function () { drawAll(true); });
+})();
+
+/* Sun rays: a page-wide layer of light shafts behind the content, with the warm canopy
+ * glow at the top. Each ray breathes on its own cycle (CSS). The layer drifts up at 35%
+ * of the scroll speed and fades from full at the top of the page to almost nothing at
+ * the bottom. */
+(function () {
+  "use strict";
+  var RAYS = [
+    "--x:6%;--w:70px;--a:0.20;--k:-24deg;--d:9.1s;--t:0s",
+    "--x:17%;--w:140px;--a:0.26;--k:-21deg;--d:12.7s;--t:-3s",
+    "--x:31%;--w:46px;--a:0.16;--k:-26deg;--d:7.3s;--t:-5s",
+    "--x:44%;--w:190px;--a:0.22;--k:-22deg;--d:14.9s;--t:-2s",
+    "--x:58%;--w:60px;--a:0.20;--k:-25deg;--d:8.6s;--t:-6s",
+    "--x:68%;--w:120px;--a:0.26;--k:-20deg;--d:11.3s;--t:-1s",
+    "--x:81%;--w:80px;--a:0.16;--k:-23deg;--d:10.2s;--t:-4s",
+    "--x:92%;--w:150px;--a:0.20;--k:-21deg;--d:13.4s;--t:-7s"
+  ];
+  function init() {
+    var layer = document.createElement("div");
+    layer.className = "sunrays";
+    layer.setAttribute("aria-hidden", "true");
+    for (var i = 0; i < RAYS.length; i++) {
+      var r = document.createElement("i");
+      r.setAttribute("style", RAYS[i]);
+      layer.appendChild(r);
+    }
+    document.body.insertBefore(layer, document.body.firstChild);
+    var still = window.matchMedia("(prefers-reduced-motion: reduce)").matches, queued = false;
+    function update() {
+      queued = false;
+      var y = window.scrollY || 0;
+      var range = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      var depth = Math.min(1, y / range);
+      layer.style.transform = still ? "" : "translate3d(0," + (-Math.min(y * 0.35, window.innerHeight * 0.7)).toFixed(1) + "px,0)";
+      layer.style.opacity = (1 - 0.94 * Math.pow(depth, 1.8)).toFixed(3);
+    }
+    function ask() { if (!queued) { queued = true; requestAnimationFrame(update); } }
+    window.addEventListener("scroll", ask, { passive: true });
+    window.addEventListener("resize", ask, { passive: true });
+    update();
   }
   if (document.readyState !== "loading") init();
   else document.addEventListener("DOMContentLoaded", init);

@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/foliage.css">
+    <link rel="stylesheet" href="/foliage.css?v=20261201">
     <style>
         * { margin: 0; padding: 0; box-sizing: border-box; }
 
@@ -83,10 +83,6 @@
             padding: 6rem 2rem 4.5rem;
             position: relative;
             overflow: visible;
-            background:
-                radial-gradient(ellipse at 50% 0%, rgba(102,203,52,0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 80% 90%, rgba(35,92,7,0.2) 0%, transparent 40%),
-                radial-gradient(ellipse at 15% 85%, rgba(35,92,7,0.15) 0%, transparent 35%);
         }
         .hero-canopy {
             position: absolute;
@@ -110,13 +106,11 @@
         .hero::after {
             content: '';
             position: absolute;
-            bottom: -1px;
+            bottom: -65px;
             left: 0;
             right: 0;
-            height: 74px;
-            background:
-                url("/img/leaf-edge.svg") center bottom / 100% 100% no-repeat;
-            z-index: 1;
+            height: 130px;
+            display: none;
             pointer-events: none;
         }
         .hero-vine { position: absolute; top: 0; pointer-events: none; z-index: 0; }
@@ -270,8 +264,6 @@
         /* ── Connect cards ──────────────────────────────── */
         .connect-section {
             background: var(--bg-elevated);
-            border-top: 1px solid var(--border);
-            border-bottom: 1px solid var(--border);
         }
         .connect-inner { max-width: 960px; margin: 0 auto; padding: 4.5rem 3rem; }
         .connect-grid {
@@ -350,7 +342,6 @@
             padding: 2.5rem 2rem;
             color: var(--text-muted);
             font-size: 0.82rem;
-            border-top: 1px solid var(--border);
         }
         footer a { color: var(--text-secondary); }
         footer a:hover { color: var(--accent); }
@@ -389,7 +380,7 @@
 
 <!-- ── Hero ──────────────────────────────────────────── -->
 <div class="hero">
-    <div class="avatar" role="img" aria-label="Will (Shru)" style="background-image:url('/img/will.jpg'); background-size:125%; background-position:-23px 0; background-repeat:no-repeat;"></div>
+    <div class="avatar" role="img" aria-label="Will (Shru)" style="background-image:url('/img/will.webp'); background-size:125%; background-position:-23px 0; background-repeat:no-repeat;"></div>
 
     <h1>Hi, I'm Will. You can also call me <em>Shru</em>.</h1>
     <p class="tagline">I've been a Game Designer and Lead Designer for more than 10 years, building editor tools, gameplay systems and productivity boosters with a design, UX and usability first approach. I've been using these tools to make the games I work on, and now I'm packaging the best of them up so you can use them too.</p>
@@ -411,6 +402,7 @@
 </div>
 
 <!-- ── The story ─────────────────────────────────────── -->
+<div class="liana-sep" aria-hidden="true"></div>
 <section>
     <h2>One developer, a whole jungle of tools.</h2>
     <div class="prose">
@@ -422,7 +414,6 @@
 
 <!-- ── Freelance / Hire ──────────────────────────────── -->
 <section>
-    <div class="section-label">Work With Me</div>
     <h2>Open to part-time freelance.</h2>
     <div class="prose">
         <p>I work full time as Lead Designer at Warpfrog and I'm happy there, so I'm not looking for a full-time role. What I do have room for is <strong>part-time freelance</strong>, a contract, a specific feature, or a tool your team needs built.</p>
@@ -447,9 +438,9 @@
 </section>
 
 <!-- ── Connect ───────────────────────────────────────── -->
+<div class="liana-sep" aria-hidden="true"></div>
 <div class="connect-section">
     <div class="connect-inner">
-        <div class="section-label">Where To Find Me</div>
         <h2 style="font-size:2rem; color:var(--white);">Come say hi.</h2>
         <p style="color:var(--text-secondary); max-width:560px;">I post progress, dev notes and the occasional tool demo. Pick your jungle:</p>
         <div class="connect-grid">
@@ -486,6 +477,7 @@
 </div>
 
 <!-- ── Footer ────────────────────────────────────────── -->
+<div class="liana-sep" aria-hidden="true"></div>
 <footer>
     <div class="footer-links">
         <a href="/index.html#plugins">Plugins</a>
@@ -499,10 +491,10 @@
         <a href="https://github.com/Shrubokrant" target="_blank" rel="me">GitHub</a>
         <a href="https://www.youtube.com/@JungleShru" target="_blank" rel="me">YouTube</a>
     </div>
-    <p>&copy; 2026 Jungle &middot; indie-built with &hearts;, &#127793; and &#9749;.</p>
+    <p>Built by Shru with &#10084;&#65039;, &#127793; and &#9749;.</p>
 </footer>
 
 <script>window.__JUNGLE_FOLIAGE__ = { contentMaxWidth: 1140, minGutter: 60, edgePush: 40, leafScale: 1.0 };</script>
-<script src="/foliage.js"></script>
+<script src="/foliage.js?v=20261201"></script>
 </body>
 </html>
