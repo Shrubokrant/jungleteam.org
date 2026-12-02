@@ -111,9 +111,59 @@
 <div class="liana-sep" aria-hidden="true"></div>
 <main>
 <p class="missing" id="missing"></p>
-<div class="versions"><a href="#v1.0.0">1.0.0</a></div>
-<section class="release" id="v1.0.0">
-    <h2><a href="#v1.0.0">1.0.0</a></h2>
+<div class="versions"><a href="#v1.1.3">1.1.3</a><a href="#v1.1.2">1.1.2</a><a href="#v1.1.1">1.1.1</a><a href="#v1.1.0">1.1.0</a></div>
+<section class="release" id="v1.1.3">
+    <h2><a href="#v1.1.3">1.1.3</a></h2>
+    <h3>1 December 2026</h3>
+<h4>Added</h4>
+<ul><li>
+Canopy Range example: a vault in the back wall. Lamps above its door show how many targets are left, and the door swings open onto a treasure once every target has been hit.
+</li></ul>
+<h4>Changed</h4>
+<ul><li>
+Canopy Range example: the range now sits in a dense jungle on rolling ground, with lush chunky trees on gnarled, bark-covered trunks, veined leaves, a grassy floor, soft moss patches, and worn, textured ruin walls, pillars and boulders in place of the placeholder trees and grey box walls.
+</li><li>
+After an update, the What's new in the Jungle window opens straight on the plugins that were just updated.
+</li></ul>
+<h4>Fixed</h4>
+<ul><li>
+Updating one Jungle plugin no longer breaks compilation with "no suitable method found to override" in JungleWhatsNewWindow.cs when another Jungle plugin you own came with a newer Jungle Hub: the newer Hub is kept.
+</li></ul>
+</section>
+<section class="release" id="v1.1.2">
+    <h2><a href="#v1.1.2">1.1.2</a></h2>
+    <h3>1 December 2026</h3>
+<h4>Added</h4>
+<ul><li>
+With Toolkitten installed, its kits gain Octoputs modules: a grabbable Carriable, a Button that is pressed by an object placed on it, and a Drag Hand for the Player Rig.
+</li><li>
+A "What's new in the Jungle" window opens once after an update, links to that version's changes on jungleteam.org and lists news from Jungle plugins you don't own yet. Reopen it from Window &gt; Jungle &gt; What's New.
+</li><li>
+Camera Field Of View value: ease a camera's field of view with Set Float Over Time, for example to zoom in while aiming.
+</li><li>
+Kinematic Character: a Landed event that carries the fall speed, plus Landing Speed and Vertical Speed values.
+</li><li>
+Draw Throw Arc: draws the path a thrown object will follow.
+</li></ul>
+<h4>Fixed</h4>
+<ul><li>
+MCP for Unity: <code>octoputs_setup</code> and <code>octoputs_inspect</code> now accept their arguments directly instead of answering "Unexpected keyword argument".
+</li><li>
+An Attachable Object added from a script while the game runs now attaches its own object, as one added in the editor does.
+</li><li>
+Octoputs 2D no longer fails to compile with "The type or namespace name 'CameraRaycast2DOffsetModifier' could not be found": its 2D operations and modifiers were missing from the package. Octoputs Batch and Octoputs State were missing their code the same way.
+</li></ul>
+</section>
+<section class="release" id="v1.1.1">
+    <h2><a href="#v1.1.1">1.1.1</a></h2>
+    <h3>1 December 2026</h3>
+<h4>Fixed</h4>
+<ul><li>
+Updating from 1.1.0 no longer leaves Octoputs Particles failing to compile with "The type or namespace name 'Batch' does not exist".
+</li></ul>
+</section>
+<section class="release" id="v1.1.0">
+    <h2><a href="#v1.1.0">1.1.0</a></h2>
     <h3>27 November 2026</h3>
 <h4>Added</h4>
 <ul><li>
