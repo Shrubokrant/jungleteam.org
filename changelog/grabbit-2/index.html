@@ -111,7 +111,34 @@
 <div class="liana-sep" aria-hidden="true"></div>
 <main>
 <p class="missing" id="missing"></p>
-<div class="versions"><a href="#v2.5.8">2.5.8</a></div>
+<div class="versions"><a href="#v2.6.0">2.6.0</a><a href="#v2.5.8">2.5.8</a></div>
+<section class="release" id="v2.6.0">
+    <h2><a href="#v2.6.0">2.6.0</a></h2>
+    <h3>1 December 2026</h3>
+<ul><li>
+Baked Colliders window: each mesh now shows how well its colliders fit (share of the surface covered, collider volume against the mesh) and its physics cost (Cheap, Moderate or Heavy)
+</li><li>
+Bake Colliders dialog: a Quality choice (Draft, Balanced, Detailed) sets the collider type and piece count in one pick
+</li><li>
+Baked collider pieces can be edited after a bake: right-click pieces under "Grabbit Colliders" and use Grabbit &gt; Collider Pieces to convert a piece to a box, sphere, capsule or convex shape, merge several pieces into one convex piece, or split a convex piece in two. Every edit can be undone
+</li><li>
+MCP for Unity: <code>grabbit_run_op</code>, <code>grabbit_create</code> and <code>grabbit_bake_colliders</code> now accept their arguments directly instead of answering "Unexpected keyword argument"
+</li><li>
+A shared "What's new in the Jungle" window replaces the Meet Octoputs popup: it opens once after an update, links to that version's changes on jungleteam.org and lists news from the other Jungle plugins, leaving out plugins you already own. It can be limited to major and minor updates, and reopened from Window &gt; Jungle &gt; What's New
+</li><li>
+Create: "Spread in World Units" sets the Drop/Throw spread radius in world units, so the circle stays the same size whatever is spawned
+</li><li>
+Create: "Align to Surface" (on by default) can be turned off to keep the drop circle flat, facing world up, on slopes and walls
+</li><li>
+Create: "Unique Names" renames each spawned or Layout-committed object so no sibling shares its name
+</li><li>
+Create: Drop now spreads objects evenly over the drawn circle instead of bunching them toward the centre
+</li><li>
+Project refreshes that import no 3D model no longer load Grabbit's collider data, so they finish faster
+</li><li>
+Updating one Jungle plugin no longer breaks compilation with "no suitable method found to override" in JungleWhatsNewWindow.cs when another Jungle plugin you own came with a newer Jungle Hub: the newer Hub is kept.
+</li></ul>
+</section>
 <section class="release" id="v2.5.8">
     <h2><a href="#v2.5.8">2.5.8</a></h2>
     <h3>24 November 2026</h3>
