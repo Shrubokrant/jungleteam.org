@@ -50,7 +50,7 @@
   var LEAF_SCALE = CFG.leafScale != null ? CFG.leafScale : 0.7;   // overall leaf size
   // torsion-spring constants (degrees, seconds)
   // brightness at the very bottom of the page, relative to the top (1 = no darkening)
-  var DEPTH_DARK = CFG.depthDark != null ? CFG.depthDark : 0.42;
+  var DEPTH_DARK = CFG.depthDark != null ? CFG.depthDark : 0.6;
   // brightness at the very top of the page: sunlit canopy
   var TOP_LIT = CFG.topLit != null ? CFG.topLit : 1.25;
   var STIFF = 40, DAMP = 5, SCROLL_SWAY = 3.5, SCROLL_FREQ = 3.0, MOUSE_K = 200, MAX_SWING = 14;
@@ -164,7 +164,7 @@
           name: name, kind: kind, pivot: kind === "liana" ? "50% 0%" : "50% 100%",
           anchorX: anchorX, anchorY: anchorY, reach: reach,
           baseAngle: (kind === "liana" ? 0 : orient) + dev, bright: layer.bright, z: layer.z,
-          depth: TOP_LIT + (DEPTH_DARK - TOP_LIT) * Math.pow(Math.min(1, Math.max(0, anchorY / docH)), 0.75)
+          depth: TOP_LIT + (DEPTH_DARK - TOP_LIT) * Math.pow(Math.min(1, Math.max(0, anchorY / docH)), 1.5)
         });
       }
 
@@ -345,16 +345,28 @@
       var g = el("g", {}, svg);
       // sample the centre line, then build the vine as a filled shape whose thickness
       // swells and thins gently along its length (two long, slow waves)
-      var guide = el("path", { d: curve(pts), fill: "none" }, g);
-      var len = guide.getTotalLength(), c = [];
+      var c = [], u = 0, px = null, py = null;
       var f1 = rr(0, 6.3), f2 = rr(0, 6.3);
-      for (var u = 0; u <= len; u += 3) {
-        var q = guide.getPointAtLength(u), q2 = guide.getPointAtLength(Math.min(len, u + 2));
-        var tx = q2.x - q.x, ty = q2.y - q.y, tl = Math.sqrt(tx * tx + ty * ty) || 1;
-        var wv = st.w * (1 + 0.22 * Math.sin(u / 90 + f1) + 0.1 * Math.sin(u / 37 + f2));
-        c.push({ x: q.x, y: q.y, nx: ty / tl, ny: -tx / tl, w: Math.max(st.w * 0.45, wv) });   // n points up
+      for (var i = 0; i < pts.length - 1; i++) {
+        // same Catmull-Rom -> cubic Bezier segment as curve(), evaluated directly
+        var A = pts[i - 1] || pts[i], B = pts[i], C = pts[i + 1], D = pts[i + 2] || C;
+        var x0 = B[0], y0 = B[1], x3 = C[0], y3 = C[1];
+        var x1 = B[0] + (C[0] - A[0]) / 6, y1 = B[1] + (C[1] - A[1]) / 6;
+        var x2 = C[0] - (D[0] - B[0]) / 6, y2 = C[1] - (D[1] - B[1]) / 6;
+        var steps = Math.max(8, Math.round((x3 - x0) / 4));
+        for (var j = (i ? 1 : 0); j <= steps; j++) {
+          var t = j / steps, v = 1 - t;
+          var qx = v * v * v * x0 + 3 * v * v * t * x1 + 3 * v * t * t * x2 + t * t * t * x3;
+          var qy = v * v * v * y0 + 3 * v * v * t * y1 + 3 * v * t * t * y2 + t * t * t * y3;
+          var tx = 3 * v * v * (x1 - x0) + 6 * v * t * (x2 - x1) + 3 * t * t * (x3 - x2);
+          var ty = 3 * v * v * (y1 - y0) + 6 * v * t * (y2 - y1) + 3 * t * t * (y3 - y2);
+          var tl = Math.sqrt(tx * tx + ty * ty) || 1;
+          if (px !== null) u += Math.sqrt((qx - px) * (qx - px) + (qy - py) * (qy - py));
+          px = qx; py = qy;
+          var wv = st.w * (1 + 0.22 * Math.sin(u / 90 + f1) + 0.1 * Math.sin(u / 37 + f2));
+          c.push({ x: qx, y: qy, nx: ty / tl, ny: -tx / tl, w: Math.max(st.w * 0.45, wv) });   // n points up
+        }
       }
-      guide.remove();
       // closed shape between two offsets of the centre line (k = -0.5 upper edge .. 0.5 lower edge)
       function band(k0, k1) {
         var top = [], bot = [];
@@ -379,8 +391,9 @@
   }
   var t = null;
   window.addEventListener("resize", function () { clearTimeout(t); t = setTimeout(drawAll, 250); }, { passive: true });
-  if (document.readyState !== "loading") drawAll(true);
-  else document.addEventListener("DOMContentLoaded", function () { drawAll(true); });
+  function first() { requestAnimationFrame(function () { drawAll(true); }); }
+  if (document.readyState !== "loading") first();
+  else document.addEventListener("DOMContentLoaded", first);
 })();
 
 /* Sun rays: a page-wide layer of light shafts behind the content, with the warm canopy
