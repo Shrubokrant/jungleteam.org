@@ -111,7 +111,85 @@
 <div class="liana-sep" aria-hidden="true"></div>
 <main>
 <p class="missing" id="missing"></p>
-<div class="versions"><a href="#v1.1.3">1.1.3</a><a href="#v1.1.2">1.1.2</a><a href="#v1.1.1">1.1.1</a><a href="#v1.1.0">1.1.0</a></div>
+<div class="versions"><a href="#v1.2.1">1.2.1</a><a href="#v1.1.3">1.1.3</a><a href="#v1.1.2">1.1.2</a><a href="#v1.1.1">1.1.1</a><a href="#v1.1.0">1.1.0</a></div>
+<section class="release" id="v1.2.1">
+    <h2><a href="#v1.2.1">1.2.1</a></h2>
+    <h3>2 December 2026</h3>
+<h4>Added</h4>
+<ul><li>
+Jungle Hub: a module with an update has a What's new button that lists what changed in each newer version before you update.
+</li><li>
+Inspector: a Transformer's header names the objects it moves ("Transformer  IK Tip"), and any component shows the title you give it in Tools &amp; Help instead, so several on one object can be told apart without opening them.
+</li><li>
+Transmitter (the former Local Signal Transmitter) can now send a value and the object that triggered it with a broadcast. Listen to everything a transmitter broadcasts or to one of its signals, and use Broadcast All to send every signal on its list.
+</li><li>
+Transmitter Asset: a transmitter shared by the whole project, for broadcasts like "Game Won". Existing Event Assets keep working as Transmitter Assets.
+</li><li>
+Transmitter Command: asks one or more transmitters to broadcast, with an optional signal and value.
+</li><li>
+Transmitter Signal event: use a transmitter anywhere an event is expected. In a Watch Event, the value arrives as Context Value and the object as Context.
+</li><li>
+A Transmitter's Broadcast can be picked in a UnityEvent, so a UI Button can broadcast without a script.
+</li><li>
+Octoputs' Welcome, Quick Setup and Report a Bug windows are now also under Tools &gt; Jungle &gt; Octoputs, next to the other Jungle plugins. The Welcome window says where to reopen it.
+</li></ul>
+<h4>Changed</h4>
+<ul><li>
+Inspector: a section named like one of its fields (Destination, Modifiers) no longer draws a bar that repeats the name; its fields show as rows, with a little space around each so an open field does not look like it holds the next one.
+</li><li>
+Inspector: past 4 open levels, nested fields stop indenting so their labels stay readable.
+</li><li>
+Type picker: the heading says what you are picking ("Add Modifier to Movement", "Change Destination"), your last picks show first under Recent, categories holding a single type sit together in an "Other" folder when other folders are shown, and "Experimental" is a tag beside the name instead of part of it.
+</li><li>
+Inspector: the Help &amp; Tools tab is now called Tools &amp; Help, and holds a Title beside the Note.
+</li><li>
+Inspector: when a type holds one plain value (a number, a vector, an object, or a Data Storage entry's value), click the faint value on its row to edit it there, without opening the row.
+</li><li>
+Inspector: a command's Target picked directly now shows an "Object" pill before the object, like a target found another way, so Target rows line up whatever their source.
+</li><li>
+Inspector: values drawn inside a row (an object next to an "Object" pill, a number, a vector) are no longer cut off on the right, and a long object name shortens instead of running past the box.
+</li><li>
+Inspector: values in deeply nested rows start at the same column as Unity's own fields, and every type pill has the same rounded look.
+</li><li>
+Inspector: sections leave a little space before the next bar, and the Oscillator's switches read "Enabled" under Position, Rotation and Scale, with "Speed" under General.
+</li><li>
+Inspector: no more horizontal scrollbar under Jungle components.
+</li><li>
+Inspector: the Unity events on Trigger and Collision Relays sit in a closed "Unity Events" section, with the number of wired listeners in its title.
+</li><li>
+Modifier picker: Noise Offset, Perlin Noise, Oscillator and Decaying Oscillation move from Physics to a new Noise &amp; Waves category.
+</li><li>
+Inspector: Start &amp; Stop uses plain words: Runs "While enabled", When stopped "Finish instantly", If triggered again "Ignore" / "Run after it ends", Applies to "Runs on the same object". The old names are in the tooltips.
+</li><li>
+Inspector: on a command's Process row, the item count reads "Operations 2", so it no longer looks like part of the command. On a narrow Inspector the caption gives way before the command's name, and the count and "+" always stay.
+</li><li>
+Inspector: a target holding several objects picked by hand reads "Objects 58 +" instead of "Direct Values 58 +".
+</li><li>
+Inspector: lists of objects no longer label each item "Direct Value 12", and lists longer than 8 items open on their first 3 with a "Show all" row.
+</li><li>
+Local Signal Transmitter is renamed Transmitter, and Local Signal Event is renamed Transmitter Signal. Scenes, prefabs and scripts made with the old names keep working.
+</li><li>
+Reactor Signal, Event Asset (as an event), Raise Signal On Transmitter and Raise Signal On Owner Transmitter are no longer offered in pickers. Where they are already used they keep working; use Transmitter Signal and Transmitter Command for new work.
+</li><li>
+Jungle Hub: a Toolkitten tab, marked coming soon until Toolkitten is released
+</li></ul>
+<h4>Fixed</h4>
+<ul><li>
+Updating no longer leaves compile errors when the project's Jungle packages are older than the update needs: those parts of the plugin wait, the packages are updated on the next reload, and everything compiles again.
+</li><li>
+Updating over an older version now empties the scripts the new version removed, so files left behind by the update no longer cause compile errors.
+</li><li>
+Inspector lists: a row's hover buttons (swap, help, monitor) no longer slide over its remove cross; they stay to its left and the row's summary shortens instead.
+</li><li>
+Inspector: in a command such as Transform Command, the operation rows (Operation 1, ...) now line up with the command's own fields (Target, Multiple Targets) instead of sitting one indent further left.
+</li><li>
+Inspector: field labels without a fold arrow (such as Member) now line up with the plain fields around them.
+</li><li>
+Inspector: a field showing its default choice (such as "All At Once") now reads at full brightness instead of looking disabled.
+</li><li>
+Inspector: switching the field style (Classic, Pill, Underline) in Jungle settings now only changes the look; labels, values and row heights stay in the same place.
+</li></ul>
+</section>
 <section class="release" id="v1.1.3">
     <h2><a href="#v1.1.3">1.1.3</a></h2>
     <h3>1 December 2026</h3>
