@@ -36,8 +36,10 @@ p{margin:0 0 12px;max-width:68ch}
 a{color:inherit;text-decoration-color:var(--amber);text-underline-offset:3px}
 .band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
 .wrap{max-width:1240px;margin:0 auto}
-.head{background:linear-gradient(150deg,#6E52CC 0%,#5A45BE 45%,#4336A6 100%);color:#fff}
-.head h1{font-size:clamp(28px,2.8vw,40px);text-wrap:balance}
+/* Title colour and background from the Octoputs store images (Marketing/Octoputs/Store Page/Marketing Images/Recompose/13-ai/base.css). */
+.head{background:radial-gradient(1500px 1000px at 72% 22%,#0a1627 0%,rgba(6,13,24,.55) 45%,transparent 80%),linear-gradient(165deg,#050a13 0%,#03070e 55%,#000201 100%);color:#fff}
+.head h1{font-size:clamp(28px,2.8vw,40px);text-wrap:balance;color:#704cdf}
+.head h1 .hl{background:linear-gradient(90deg,#d47231,#e8843a);-webkit-background-clip:text;background-clip:text;color:transparent}
 .head .wrap{align-items:center}
 .head .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
 .brand{font:800 22px "Baloo 2",sans-serif;color:#fff;margin-bottom:14px}
@@ -47,7 +49,7 @@ a{color:inherit;text-decoration-color:var(--amber);text-underline-offset:3px}
 .fig1{border-top:2px solid rgba(228,205,186,.65);padding-top:8px}
 .fig1 b{display:block;font:800 clamp(26px,3vw,34px)/1 "Baloo 2",sans-serif;color:#fff;white-space:nowrap}
 .fig1 span{font-size:13.5px;color:#e6defa}
-.bars{background:#1E2C6E;border-radius:14px;padding:20px 22px;box-shadow:0 18px 40px rgba(30,20,90,.35)}
+.bars{background:rgba(16,24,52,.45);border:1px solid rgba(120,130,200,.08);border-radius:14px;padding:20px 22px}
 .bars h3{color:#fff;margin-bottom:4px}
 .bars .sub{font-size:13.5px;color:#b8b9df;margin-bottom:14px}
 .bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em 3em;align-items:center;gap:10px;margin:9px 0}
@@ -134,7 +136,7 @@ tr.me td{font-weight:700}
 .cols h3{margin:18px 0 6px}
 ul{margin:0 0 12px;padding-left:20px}li{margin:4px 0}
 code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
-.cta{background:radial-gradient(circle at 9% 50%,rgba(228,205,186,.38) 0,rgba(228,205,186,0) 150px),linear-gradient(105deg,#4336A6 0%,#5A45BE 55%,#6E52CC 100%);color:#f6efe8;overflow:hidden}
+.cta{background:radial-gradient(circle at 9% 50%,rgba(228,205,186,.38) 0,rgba(228,205,186,0) 150px),radial-gradient(1500px 1000px at 72% 22%,#0a1627 0%,rgba(6,13,24,.55) 45%,transparent 80%),linear-gradient(165deg,#050a13 0%,#03070e 55%,#000201 100%);color:#f6efe8;overflow:hidden}
 .cta .mascot{width:150px;height:auto;flex:none;filter:drop-shadow(0 10px 18px rgba(10,14,50,.45))}
 .cta .pitch{display:flex;gap:28px;align-items:center;flex:1 1 420px}
 @media(max-width:600px){.cta .pitch{flex-direction:column;align-items:flex-start}.cta .mascot{width:110px}}
@@ -184,7 +186,7 @@ details.p summary::-webkit-details-marker{display:none}
 details.p p{font-size:13.5px;color:var(--soft);margin:6px 0 0}
 .sethead{margin:34px 0 4px}
 @media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.tt td.c.o{display:none}.tt th.o{display:none}.tt .sv{width:7em}}
-.sitebar{background:#141d4a;padding:10px max(5vw,16px);display:flex;align-items:center;gap:22px;flex-wrap:wrap;font:700 14px Lato,sans-serif}
+.sitebar{background:#050a13;border-bottom:1px solid rgba(120,130,200,.08);padding:10px max(5vw,16px);display:flex;align-items:center;gap:22px;flex-wrap:wrap;font:700 14px Lato,sans-serif}
 .sitebar a{color:#d9d8ef;text-decoration:none}.sitebar a:hover{color:#fff}.sitebar .home{display:flex;align-items:center;margin-right:auto}
 .sitefoot{padding:22px max(5vw,16px);text-align:center;font:14px Lato,sans-serif;color:var(--soft)}.sitefoot a{color:inherit}
 </style>
@@ -326,7 +328,7 @@ const usd = v => "$" + v.toFixed(2), usd3 = v => "$" + v.toFixed(3), pc = v => M
 const NAME = { OX: "Octoputs", A: "C# scripts", PT: "PrimeTween", DT: "DOTween" };
 const T = D.tot, n = D.n;
 if (D.draft) document.getElementById("draft").hidden = false;
-document.getElementById("title").textContent = `AI agents build Unity movement up to ${pc(D.top.v)} cheaper`;
+document.getElementById("title").innerHTML = `AI agents build Unity movement <span class="hl">up to ${pc(D.top.v)} cheaper</span>`;
 document.getElementById("lead").textContent = `My agents and I gave Claude Code (Sonnet 5.5) ${n} movement tasks, from new motions to changes to existing ones, and had it build each one 3 times: with plain C# scripts, PrimeTween, DOTween and Octoputs. Every result is tested in Play mode. Octoputs was the cheapest on ${D.wins === n ? "all " + n : D.wins + " of " + n}, and ${pc(D.pct)} cheaper in total than the cheapest other tool on each task.`;
 const figs = [[`${D.wins} of ${n}`, "tasks where Octoputs is cheapest"], [pc(D.pct), "cheaper in total"], ["x" + (T.A / T.OX).toFixed(1), "cheaper than plain C# scripts"], ...(D.calls ? [[String(D.calls.OX), `tool calls per task, vs ${Math.min(D.calls.A, D.calls.PT, D.calls.DT)} to ${Math.max(D.calls.A, D.calls.PT, D.calls.DT)}`]] : [])];
 document.getElementById("figs").innerHTML = figs.map(f => `<div class="fig1"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("");
