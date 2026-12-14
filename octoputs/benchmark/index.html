@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI movement cost benchmark | Octoputs | Jungle</title>
+<meta name="description" content="What an AI coding agent spends to build Unity movement: 39 tasks, $1.99 with Octoputs against $3.52 with plain C# scripts, $3.88 with DOTween and $4.08 with PrimeTween. Every task, prompt and cost, with clips.">
+<link rel="canonical" href="https://jungleteam.org/octoputs/benchmark/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Jungle">
+<meta property="og:title" content="AI movement cost benchmark: Octoputs vs C#, DOTween, PrimeTween">
+<meta property="og:description" content="What an AI coding agent spends to build Unity movement: 39 tasks, $1.99 with Octoputs against $3.52 with plain C# scripts, $3.88 with DOTween and $4.08 with PrimeTween. Every task, prompt and cost, with clips.">
+<meta property="og:url" content="https://jungleteam.org/octoputs/benchmark/">
+<meta property="og:image" content="https://jungleteam.org/octoputs/benchmark/editor/editor-edit.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="claude:search" content="Results page for a benchmark of what an AI coding agent spends to build and change movement in Unity with plain C# scripts, PrimeTween, DOTween and the Octoputs plugin: 39 tasks, total and per-task cost, savings per task, looping clips, editor clips and the full method. Navy and purple report page with bar charts and task tables, like a lab results sheet.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Lato:wght@400;700&display=swap">
+<style>
+/* VOICE work: a lab results sheet, plain and checkable, with the product's own colours
+   IDEA the bill an agent runs up: every number is dollars from the API invoice, per task and in total
+   PICTURE the total-cost bars in the navy header, then a 3x3 grid of looping clips with each task's cost dots
+   COLOUR from the Octoputs logo: pupil indigo #1E2C6E bands, body violet #4C3BAF to #6E52CC for Octoputs marks, eye cream #E4CDBA accent, slate for the others
+   TYPE Baloo 2 800 for titles (the wordmark face) + Lato for text
+   LAYOUT header band: title and figures left, bars right; below, full-width grid, story, method; phone: one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121a2b);--ink:light-dark(#1f2740,#e8ebf3);--soft:light-dark(#5b6378,#a7afc3);--rule:light-dark(#e3e6ee,#26314a);--panel:light-dark(#f2effc,#1d1f45);--navy:#1E2C6E;--purple:light-dark(#4C3BAF,#9a84e8);--amber:light-dark(#c9a98c,#E4CDBA);--cream:#E4CDBA;--slate:light-dark(#9aa3b8,#5f6b86)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16.5px/1.6 Lato,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.05;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,50px);font-weight:800}
+h2{font-size:clamp(26px,3vw,36px);font-weight:800;margin-bottom:10px}
+h3{font-size:20px;font-weight:600}
+p{margin:0 0 12px;max-width:68ch}
+a{color:inherit;text-decoration-color:var(--amber);text-underline-offset:3px}
+.band{padding:clamp(28px,4vw,60px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.head{background:linear-gradient(150deg,#6E52CC 0%,#5A45BE 45%,#4336A6 100%);color:#fff}
+.head h1{font-size:clamp(28px,2.8vw,40px);text-wrap:balance}
+.head .wrap{align-items:center}
+.head .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(24px,4vw,56px);align-items:center}
+.brand{font:800 22px "Baloo 2",sans-serif;color:#fff;margin-bottom:14px}
+.brand b{color:var(--cream)}
+.lead{color:#efeafd;font-size:18px;margin-top:14px}
+.figs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:22px}
+.fig1{border-top:2px solid rgba(228,205,186,.65);padding-top:8px}
+.fig1 b{display:block;font:800 clamp(26px,3vw,34px)/1 "Baloo 2",sans-serif;color:#fff;white-space:nowrap}
+.fig1 span{font-size:13.5px;color:#e6defa}
+.bars{background:#1E2C6E;border-radius:14px;padding:20px 22px;box-shadow:0 18px 40px rgba(30,20,90,.35)}
+.bars h3{color:#fff;margin-bottom:4px}
+.bars .sub{font-size:13.5px;color:#b8b9df;margin-bottom:14px}
+.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.6em 3em;align-items:center;gap:10px;margin:9px 0}
+.bar .n{font-weight:700;color:#f0ecf6;font-size:15px}
+.bar .t{height:26px;background:#25327a;border-radius:6px;position:relative}
+.bar .f{position:absolute;inset:0 auto 0 0;border-radius:6px;background:#6f7d9c}
+.bar.me .f{background:linear-gradient(90deg,#4C3BAF,#6E52CC)}
+.bar .v{font-weight:700;text-align:right;white-space:nowrap;color:#fff;font-variant-numeric:tabular-nums}
+.bar .c{grid-column:2/5;font-size:13px;color:#a9aad6;margin-top:-6px}
+.bar .x{position:absolute;top:0;bottom:0;border-radius:0 6px 6px 0;background:repeating-linear-gradient(135deg,#E4CDBA 0 6px,#c9ae96 6px 12px)}
+.bar:not(.me) .f{background:#55648a;border-radius:6px 0 0 6px}
+.bar .ref{position:absolute;top:-5px;bottom:-5px;border-left:2px dashed #a996ec;z-index:1}
+.bar .r{font-weight:800;font-size:13.5px;color:#E4CDBA;text-align:right;white-space:nowrap}
+.bar.me .r{color:#a996ec}
+.chart+.chart{margin-top:18px;padding-top:14px;border-top:1px solid #2c3a86}
+.key{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:#b8b9df;margin:2px 0 4px}
+.key i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
+.js-anim .bar .f,.js-anim .bar .x,.js-anim .mrow .f,.js-anim .mrow .x{transform:scaleX(0);transform-origin:left center}
+.js-anim .bar .r,.js-anim .mrow .r,.js-anim .bar .ref{opacity:0}
+.js-anim .go .f{transform:none;transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.js-anim .go .x{transform:none;transition:transform 1s cubic-bezier(.3,.6,.2,1) .8s}
+.js-anim .go .r,.js-anim .go .ref{opacity:1;transition:opacity .4s ease 1.7s}
+.bars.loc{background:none;padding:4px 0}.loc .bar .n{color:var(--ink)}.loc .bar .v{color:var(--ink)}.loc .bar .t{background:#e4e0f0}.loc .bar:not(.me) .f{background:#8b93b3;border-radius:6px}
+.loc .zero{position:absolute;left:10px;top:0;bottom:0;display:flex;align-items:center;font-size:13.5px;font-weight:700;color:#4C3BAF;white-space:nowrap}
+.bar.pending .t{background:repeating-linear-gradient(45deg,#25327a 0 8px,#2c3a86 8px 16px)}
+.note{font-size:13.5px;color:var(--soft)}
+.head .note{color:#e6defa;margin-top:12px}
+.draft{background:var(--cream);color:#1E2C6E;font-weight:700;padding:8px max(5vw,16px);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:22px}
+.card{background:var(--panel);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.clip{aspect-ratio:16/9;background:#18245d;position:relative}
+.clip video{width:100%;height:100%;object-fit:cover;display:block}
+.clip .ph{position:absolute;inset:0;display:grid;place-items:center;color:#b8b9df;font-size:14px}
+.clip .ph[hidden]{display:none}
+.card .in{padding:14px 16px 16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tag{font-size:12.5px;color:var(--soft)}
+.prompt{font-size:14px;color:var(--soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin:0}
+.prompt.open{-webkit-line-clamp:unset}
+.more{background:none;border:0;padding:0;color:var(--ink);font:inherit;font-size:13.5px;text-decoration:underline;text-decoration-color:var(--amber);cursor:pointer;align-self:flex-start;min-height:28px}
+.mini{display:grid;gap:5px;margin-top:auto;padding-top:10px;border-top:1px solid var(--rule)}
+.mrow{display:grid;grid-template-columns:5.8em minmax(0,1fr) 3.1em 2.7em;align-items:center;gap:8px;font-size:12.5px;color:var(--soft)}
+.mrow .t{height:10px;background:var(--rule);border-radius:5px;position:relative;overflow:hidden}
+.mrow .f{position:absolute;inset:0 auto 0 0;background:var(--slate)}
+.mrow.me .f{background:linear-gradient(90deg,#4C3BAF,#6E52CC)}
+.mrow .x{position:absolute;top:0;bottom:0;background:repeating-linear-gradient(135deg,var(--amber) 0 4px,color-mix(in srgb,var(--amber) 55%,transparent) 4px 8px)}
+.mrow .v{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.mrow .r{text-align:right;font-weight:800;white-space:nowrap}
+.mrow.me .n,.mrow.me .v{color:var(--purple);font-weight:800}
+.win{font:800 15px/1.2 "Baloo 2",sans-serif;color:var(--purple)}
+.dots{position:relative;height:44px;margin-top:auto;border-top:1px solid var(--rule)}
+.dots .ax{position:absolute;left:0;right:0;top:20px;height:2px;background:var(--rule)}
+.dot{position:absolute;top:13px;width:16px;height:16px;border-radius:50%;transform:translateX(-50%);background:var(--slate);border:2px solid var(--panel)}
+.dot.me{background:var(--purple);width:18px;height:18px;top:12px;z-index:2}
+.dots .lab{position:absolute;top:30px;font-size:12px;transform:translateX(-50%);white-space:nowrap;color:var(--soft)}
+.dots .lab.me{color:var(--purple);font-weight:700}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13.5px;color:var(--soft);margin-top:8px}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:50%;background:var(--slate);margin-right:6px;vertical-align:-1px}
+.legend i.me{background:var(--purple)}
+.k-A{background:#8a94ab!important}.k-PT{background:#4f9a8a!important}.k-DT{background:#c98a5b!important}
+.two{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start}
+.bell{margin-top:6px}
+.brow{display:grid;grid-template-columns:11em minmax(0,1fr);gap:12px;align-items:center;min-height:34px;border-bottom:1px solid var(--rule)}
+.brow .n{font-size:14px}
+.btrack{position:relative;height:30px}
+.btrack .ln{position:absolute;top:14px;height:3px;background:color-mix(in srgb,var(--purple) 35%,transparent)}
+.btrack .a,.btrack .b{position:absolute;top:8px;width:15px;height:15px;border-radius:50%;transform:translateX(-50%)}
+.btrack .a{background:var(--slate)}
+.btrack .b{background:var(--purple)}
+.bscale{display:grid;grid-template-columns:11em minmax(0,1fr);gap:12px}
+.bscale .s{position:relative;height:22px;font-size:12px;color:var(--soft)}
+.bscale .s span{position:absolute;transform:translateX(-50%);top:4px}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0 26px;counter-reset:s}
+.step{background:var(--panel);border-radius:12px;padding:14px;position:relative}
+.step b{display:block;font-family:"Baloo 2",sans-serif;font-size:17px;margin-bottom:4px}
+.step span{font-size:14px;color:var(--soft)}
+.step:not(:last-child)::after{content:"";position:absolute;right:-9px;top:50%;width:8px;height:2px;background:var(--amber)}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font-size:13.5px;color:var(--soft);font-weight:700}
+td.num,th.num{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+tr.me td{font-weight:700}
+.scroll{overflow-x:auto}
+.cols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px 40px}
+.cols h3{margin:18px 0 6px}
+ul{margin:0 0 12px;padding-left:20px}li{margin:4px 0}
+code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:5px;overflow-wrap:anywhere}
+.cta{background:radial-gradient(circle at 9% 50%,rgba(228,205,186,.38) 0,rgba(228,205,186,0) 150px),linear-gradient(105deg,#4336A6 0%,#5A45BE 55%,#6E52CC 100%);color:#f6efe8;overflow:hidden}
+.cta .mascot{width:150px;height:auto;flex:none;filter:drop-shadow(0 10px 18px rgba(10,14,50,.45))}
+.cta .pitch{display:flex;gap:28px;align-items:center;flex:1 1 420px}
+@media(max-width:600px){.cta .pitch{flex-direction:column;align-items:flex-start}.cta .mascot{width:110px}}
+.cta .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 22px;border-radius:999px;background:var(--cream);color:#1E2C6E;font-weight:700;text-decoration:none}
+.btn:focus-visible,.more:focus-visible{outline:3px solid var(--amber);outline-offset:3px}
+.ed{display:grid;grid-template-columns:minmax(0,.62fr) minmax(0,1fr);gap:22px;margin-top:22px;align-items:start}
+.ed .col{display:grid;gap:22px}
+.ed figure{margin:0;background:var(--panel);border-radius:14px;overflow:hidden}
+.ed video{width:100%;height:auto;display:block;background:#1b1b1b}
+.ed figcaption{padding:12px 16px 14px;font-size:15px;color:var(--soft)}
+.ed figcaption b{color:var(--ink);display:block;font-size:16px;margin-bottom:2px}
+@media(max-width:900px){.ed{grid-template-columns:minmax(0,1fr)}.ed .read video{max-height:70vh;object-fit:cover;object-position:top}}
+@media(max-width:900px){.head .wrap,.two{grid-template-columns:minmax(0,1fr)}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.steps{grid-template-columns:repeat(2,minmax(0,1fr))}.step::after{display:none}}
+@media(max-width:600px){.grid,.cols{grid-template-columns:minmax(0,1fr)}.figs{grid-template-columns:repeat(3,minmax(0,1fr))}.bar{grid-template-columns:6.2em minmax(0,1fr) 3.4em 2.6em}.brow,.bscale{grid-template-columns:7.5em minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:8px}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--soft)}}
+@media(prefers-reduced-motion:reduce){video{display:none}.clip .ph{display:grid}.ed video{display:block}}
+
+.figs{grid-template-columns:repeat(4,minmax(0,1fr))}
+.fig1 b{font-size:clamp(24px,2.7vw,32px)}
+.kick{font-weight:700;color:var(--soft);margin:18px 0 2px;font-size:14px}
+#callsBox{max-width:620px}
+.loc .bar .r{color:#8a6a4f}
+.bar.ghost .n{color:#cfc9f2;font-weight:400;font-style:italic}
+.bar.ghost:not(.me) .f{background:#3b4a86}
+.spark{display:flex;align-items:flex-end;gap:2px;height:120px;position:relative;margin:6px 0 2px}
+.spark i{flex:1;background:linear-gradient(180deg,#8a74ec,#4C3BAF);border-radius:2px 2px 0 0;min-height:2px}
+.spark .ml{position:absolute;left:0;right:0;border-top:2px dashed #E4CDBA}
+.spark .ml span{position:absolute;right:0;top:-20px;font-size:12.5px;color:#E4CDBA;font-weight:700}
+.svs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.svs div{background:#25327a;border-radius:8px;padding:12px 14px}.svs b{display:block;font:800 30px/1.05 "Baloo 2",sans-serif;color:#fff}.svs div:first-child b{color:#a996ec}.svs span{font-size:13px;color:#b8b9df}
+.sparkax{display:flex;justify-content:space-between;font-size:12.5px;color:#b8b9df}
+.js-anim .spark i{transform:scaleY(0);transform-origin:bottom}
+.js-anim .spark.go i{transform:none;transition:transform .6s cubic-bezier(.2,.7,.2,1)}
+.tt{width:100%;font-size:14.5px}
+.tt td{vertical-align:middle}
+.tt .nm b{display:block;font-weight:700}
+.tt .nm span{font-size:13px;color:var(--soft)}
+.tt td.c{width:4.6em}
+.tt td.best{color:var(--ink);font-weight:700}
+.tt td.ox{color:var(--purple);font-weight:800}
+.tt .sv{width:9.5em}
+.svb{display:flex;align-items:center;gap:8px}
+.svb .t{flex:1;height:10px;background:var(--rule);border-radius:5px;position:relative;overflow:hidden;min-width:40px}
+.svb .t i{position:absolute;inset:0 auto 0 0;background:linear-gradient(90deg,#4C3BAF,#6E52CC)}
+.svb b{font-variant-numeric:tabular-nums;color:var(--purple);min-width:2.6em;text-align:right}
+details.p summary{cursor:pointer;font-size:13px;color:var(--soft);list-style:none;text-decoration:underline;text-decoration-color:var(--amber);text-underline-offset:3px;min-height:24px}
+details.p summary::-webkit-details-marker{display:none}
+details.p p{font-size:13.5px;color:var(--soft);margin:6px 0 0}
+.sethead{margin:34px 0 4px}
+@media(max-width:600px){.figs{grid-template-columns:repeat(2,minmax(0,1fr))}.tt td.c.o{display:none}.tt th.o{display:none}.tt .sv{width:7em}}
+.sitebar{background:#141d4a;padding:10px max(5vw,16px);display:flex;align-items:center;gap:22px;flex-wrap:wrap;font:700 14px Lato,sans-serif}
+.sitebar a{color:#d9d8ef;text-decoration:none}.sitebar a:hover{color:#fff}.sitebar .home{display:flex;align-items:center;margin-right:auto}
+.sitefoot{padding:22px max(5vw,16px);text-align:center;font:14px Lato,sans-serif;color:var(--soft)}.sitefoot a{color:inherit}
+</style>
+</head>
+<body>
+<nav class="sitebar" aria-label="Jungle"><a class="home" href="/"><img src="/img/jungle-logo-stacked.svg" alt="Jungle" height="28"></a><a href="/index.html#plugins">Plugins</a><a href="/demos/">Demos</a><a href="/changelog/octoputs/">Octoputs changelog</a><a href="https://jungleteam.org/docs/">Docs</a></nav>
+<div class="draft" id="draft" hidden>Draft: not published yet.</div>
+<header class="band head">
+  <div class="wrap">
+    <div>
+      <div class="brand">Octo<b>puts</b> benchmark</div>
+      <h1 id="title"></h1>
+      <p class="lead" id="lead"></p>
+      <div class="figs" id="figs"></div>
+    </div>
+    <div class="bars" aria-label="Total cost per approach">
+      <div class="key"><span><i style="background:linear-gradient(90deg,#4C3BAF,#6E52CC)"></i>Octoputs</span><span><i style="background:repeating-linear-gradient(135deg,#E4CDBA 0 3px,#c9ae96 3px 6px)"></i>Spent beyond Octoputs</span></div>
+      <div class="chart"><h3 id="totTitle"></h3>
+      <div class="sub">Sum of each task's median over 3 runs, in US dollars</div>
+      <div id="bars"></div></div>
+      <div class="chart"><h3>Saving on each task</h3>
+      <div class="sub">Octoputs against the cheapest other tool on that task</div>
+      <div class="svs" id="svs"></div></div>
+      <p class="note" id="asof"></p>
+    </div>
+  </div>
+</header>
+
+<section class="band">
+  <div class="wrap">
+    <h2>The 9 starter tasks, as Claude built them with Octoputs</h2>
+    <p>Each clip is a scene Claude saved in one of its Octoputs runs. The only change is the look: grey boxes swapped for art from the Octoputs example scenes. The motion is exactly what it built. Under each one: what every approach cost on that task.</p>
+    <div class="grid" id="grid"></div>
+    <h2 style="margin-top:56px">And 6 of the biggest savings</h2>
+    <p>The tasks where Octoputs saved the most, from the 30 that came later. Same idea: the scene Claude built, with art swapped in.</p>
+    <div class="grid" id="grid2"></div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+  <div class="wrap">
+    <h2>Why it's cheaper: fewer, bigger steps</h2>
+    <div id="callsBox"><p class="kick">Tool calls the agent made, median per task</p><div class="bars loc" id="callBars"></div></div>
+    <p>Octoputs comes with a command made for agents, <code>octoputs_motion</code>. Claude describes each motion in a line, and one call can hold several motions. The command creates or finds the objects, adds the motion, picks targets and modifiers by name, saves the scene and says in plain words what went wrong, if anything did.</p>
+    <p>So instead of writing a script, compiling it and fixing it, Claude makes a few calls. Changing a motion later is the same: it edits the setting it needs. And what you get is the setup you'd make by hand in the Inspector, with no keyframes and no code to maintain!</p>
+  </div>
+</section>
+
+<section class="band" id="editor">
+  <div class="wrap">
+    <h2>And you can read it, tweak it and preview it</h2>
+    <p>Cheaper is nice, but what you get matters more. With Octoputs, what the agent makes is a normal Octoputs setup in the Inspector. Here is the one-shot sequence task, as Claude built it.</p>
+    <div class="ed">
+      <figure class="read"><video src="editor/editor-read.mp4" poster="editor/editor-read.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Scrolling through the motion's steps in the Inspector"></video>
+        <figcaption><b>Readable</b>The motion is a list of named steps: Ease To Target, Duration 0.5, Sine In Out. You can see what the agent made without reading a line of code.</figcaption></figure>
+      <div class="col">
+        <figure><video src="editor/editor-edit.mp4" poster="editor/editor-edit.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Changing the arc offset and duration of a step while the preview updates"></video>
+          <figcaption><b>Easy to edit</b>Change a value and the motion changes right away. Here the first step gets a sideways arc and a slower rise. No script, no recompile.</figcaption></figure>
+        <figure><video src="editor/editor-preview.mp4" poster="editor/editor-preview.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Playing and scrubbing the motion in Edit mode with the Sequencer"></video>
+          <figcaption><b>Full preview</b>Play and scrub any motion in Edit mode, in the Scene view and the Sequencer, without pressing Play.</figcaption></figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="band" style="background:var(--panel)">
+  <div class="wrap">
+    <h2 id="moreTitle"></h2>
+    <p>On top of the starter tasks, my agent team kept adding new ones, and Claude kept building them 3 times with each tool. Some are new motions. Others start from Claude's own earlier build of a starter task and ask it to change it: new values, a different feel, or copying the motion to more objects.</p>
+    <h3 class="sethead">New motions</h3>
+    <div class="scroll"><table class="tt" id="newTable"></table></div>
+    <h3 class="sethead">Changing what's already there</h3>
+    <p class="note">Each starts from the scene that same tool built for the starter task, so every approach edits its own work.</p>
+    <div class="scroll"><table class="tt" id="editTable"></table></div>
+  </div>
+</section>
+
+<section class="band" id="method">
+  <div class="wrap">
+    <h2>How it was measured</h2>
+    <p>Each approach gets its own Unity 6.5 project, reset to the same clean state before every run. Claude gets one task in plain English and the same closing instructions every time.</p>
+    <div class="steps">
+      <div class="step"><b>Prompt</b><span>The task in plain English, plus one line naming the tool to use</span></div>
+      <div class="step"><b>Agent</b><span>Claude Code (Sonnet 5.5), headless, working in the open scene through the Unity MCP</span></div>
+      <div class="step"><b>Check</b><span>A Play mode test measures the motion: path, timing, distances, order</span></div>
+      <div class="step"><b>Follow-up</b><span>If the check fails, Claude gets the failure back, up to 3 times</span></div>
+      <div class="step"><b>Bill</b><span id="billStep">The API cost of the whole session, follow-ups included</span></div>
+    </div>
+    <div class="scroll"><table class="stack" id="armsTable"><thead><tr><th>Approach</th><th>What the agent has</th><th class="num" id="armsCostH">Cost</th><th class="num">Cheapest on</th><th class="num" id="passH">Checks passed</th></tr></thead><tbody></tbody></table></div>
+    <div class="cols">
+      <div>
+        <h3>The rules</h3>
+        <ul>
+          <li>Cost per task is the median of 3 runs. Totals add up the medians.</li>
+          <li id="costdef"></li>
+          <li>The saving on a task compares Octoputs with whichever other tool was cheapest on that task, not with the most expensive one.</li>
+          <li>A run only passes if its Play mode check passes, with at most 3 follow-ups. Follow-ups are paid for too.</li>
+          <li>Every prompt ends the same way: work in the open scene, keep values editable in the Inspector, compile with no errors, don't ask questions.</li>
+          <li>The tool line only names the tool, like "Build the movement with DOTween, not with hand-written per-frame movement code".</li>
+          <li>The checks look at what moves, not how it's built, so a script and an Octoputs motion pass the exact same test.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>What to keep in mind</h3>
+        <ul>
+          <li>The Octoputs projects include the agent skills and the <code>octoputs_motion</code> command that ship with Octoputs. Scripts and the tween libraries rely on what the model already knows.</li>
+          <li>My agent team and I improved the command while running these tasks, in rounds: whenever Octoputs lost a task, the cause got fixed and everything ran again. So the command has seen all of these tasks. <span id="firsttry"></span></li>
+          <li>My agent team also ran a quick check on Claude Opus 5.5: 6 tasks across the range, one run per tool, every run passing. Octoputs came out 37% cheaper in total there too ($1.05 against $1.67), about the same as on Sonnet!</li>
+          <li>The fixes are general (pivots, triggers, copying, chaining any motion), not shortcuts for one task, and every tool keeps the same prompts and checks.</li>
+        </ul>
+      </div>
+    </div>
+    <h3 style="margin-top:22px">The prompts</h3>
+    <div class="scroll"><table class="stack" id="taskTable"><thead><tr><th>Task</th><th>Prompt</th></tr></thead><tbody></tbody></table></div>
+    <p class="note" style="margin-top:10px">Closing instructions added to every new-motion prompt: "Work in the open scene Assets/Scenes/Bench.unity (it already has ground at height 0, a light and a camera) and save it when you are done. The project uses the Input System package; the old Input Manager is disabled. Keep distances, durations and speeds editable in the Inspector. Make sure the project compiles with no errors. Do not ask me questions; make reasonable choices and finish the task." The change tasks start with "The open scene already has a working setup from an earlier task, built in this project. Change it as asked, keep everything else as it is, and save the scene when you are done." and then the same rules.</p>
+  </div>
+</section>
+
+<section class="band cta">
+  <div class="wrap">
+    <div class="pitch">
+      <img class="mascot" src="mascot.png" alt="The Octoputs mascot, a friendly purple octopus" width="150" height="172">
+      <div>
+      <h2 style="color:#fff">Let your agent move things with Octoputs</h2>
+      <p style="color:#d9d8ef;margin:0">Movement for Unity without code: motions, modifiers and reactions you tune in the Inspector, and commands your AI agent can call directly.</p>
+      </div>
+    </div>
+    <a class="btn" href="https://assetstore.unity.com/packages/slug/328105" id="store">Octoputs on the Asset Store</a>
+  </div>
+</section>
+
+<footer class="sitefoot"><a href="/">jungleteam.org</a> · <a href="/privacy.html">Privacy</a> · <a href="/tos.html">Terms</a></footer>
+
+<script>
+{
+const D = {"tasks":[{"id":"m1_bounce","name":"Bouncing crate","kind":"starter","n":1,"complex":false,"base":"","prompt":"Add a 1 m cube named 'Bouncer' resting on the ground. It hops forever: it jumps about 1 m up and lands back on the ground with a small bounce, about once a second.","cost":{"OX":0.0383,"A":0.0817,"PT":0.0713,"DT":0.0599},"best":0.0599,"bestId":"DT","saving":36.0,"ver":"v11.13"},{"id":"m2_platform","name":"Moving platform","kind":"starter","n":2,"complex":false,"base":"","prompt":"Add a moving platform named 'Platform' (a flat box 3 x 0.3 x 3) floating 1 m above the ground. It moves back and forth forever between its start and a point 6 m along +X, taking 2 seconds each way with ease in and out, and waits 1 second at each end.","cost":{"OX":0.0351,"A":0.0683,"PT":0.0798,"DT":0.0671},"best":0.0671,"bestId":"DT","saving":47.7,"ver":"v11.13"},{"id":"m3_ease_to_target","name":"Glide to a target on Space","kind":"starter","n":3,"complex":false,"base":"","prompt":"Add a cube named 'Mover' and, 5 m away from it along +X, a marker named 'Goal' that is turned 90 degrees around Y. Nothing moves until I press Space. Then Mover glides to Goal in 1 second, overshoots slightly and settles there (ease out back), and ends with Goal's rotation.","cost":{"OX":0.0393,"A":0.0857,"PT":0.1815,"DT":0.0806},"best":0.0806,"bestId":"DT","saving":51.3,"ver":"v11.13"},{"id":"m4_sequence","name":"One-shot sequence","kind":"starter","n":4,"complex":false,"base":"","prompt":"Add a 1 m cube named 'Crate' resting on the ground. When the scene starts it plays this once, in order: rise 2 m in 0.5 s, spin 180 degrees around Y in 0.5 s, a quick squash pulse (to scale 1.3, 0.7, 1.3 and back to 1 in 0.3 s), then drop back to where it started in 0.4 s.","cost":{"OX":0.0388,"A":0.0751,"PT":0.0713,"DT":0.0582},"best":0.0582,"bestId":"DT","saving":33.4,"ver":"v11.13"},{"id":"m5_trigger_gate","name":"Gate on a pressure plate","kind":"starter","n":5,"complex":false,"base":"","prompt":"Add a player (tag it 'Player') that moves with WASD, a pressure plate named 'Plate' on the ground, and a few metres away a gate named 'Gate' (a solid wall 3 x 3 x 0.5 standing on the ground). While the player stands on the plate, the gate slides down into the ground over 0.8 seconds; when the player steps off, it slides back up.","cost":{"OX":0.0525,"A":0.1249,"PT":0.0903,"DT":0.113},"best":0.0903,"bestId":"PT","saving":41.9,"ver":"v11.13"},{"id":"m6_orbit","name":"Orbit","kind":"starter","n":6,"complex":true,"base":"","prompt":"Add a 2 m sphere named 'Planet' floating with its centre 2 m above the ground, spinning slowly around its vertical axis (one turn every 8 seconds), and a 0.5 m sphere named 'Moon' that circles the Planet forever on a flat horizontal orbit, 3 m from the Planet's centre, one full lap every 4 seconds.","cost":{"OX":0.0438,"A":0.0833,"PT":0.1302,"DT":0.1107},"best":0.0833,"bestId":"A","saving":47.4,"ver":"v11.13"},{"id":"m7_follow","name":"Springy follow drone","kind":"starter","n":7,"complex":true,"base":"","prompt":"Add a player (a capsule tagged 'Player') that moves with WASD, and a small sphere named 'Drone' that follows the player, hovering 2 m above it. The drone trails behind with a springy lag: while the player walks it lags behind, and when the player stops it catches up, overshoots a little and settles above the player.","cost":{"OX":0.0496,"A":0.0763,"PT":0.1564,"DT":0.093},"best":0.0763,"bestId":"A","saving":35.0,"ver":"v11.13"},{"id":"m8_path","name":"Waypoint loop facing travel","kind":"starter","n":8,"complex":true,"base":"","prompt":"Add four markers named 'P1', 'P2', 'P3' and 'P4' on the ground at the corners of an 8 x 8 m square (in that order around the square), and a cart named 'Cart' (a box 1 m wide, 0.6 m tall and 1.6 m long along its forward axis) standing on P1. When the scene starts the cart drives around the markers forever, P1 > P2 > P3 > P4 > P1, at about 4 m/s, always facing the direction it is driving (it turns at each corner).","cost":{"OX":0.0469,"A":0.1145,"PT":0.1328,"DT":0.0788},"best":0.0788,"bestId":"DT","saving":40.5,"ver":"v11.13"},{"id":"m9_reaction","name":"Button, wobble, staggered pillars","kind":"starter","n":9,"complex":true,"base":"","prompt":"Add a player (tag it 'Player') that moves with WASD, a round pressure button named 'Button' (a flat cylinder 1.5 m wide and 0.3 m tall) on the ground, and three 1 m cubes named 'Pillar1', 'Pillar2' and 'Pillar3' in a row on the ground a few metres away. When the player steps on the Button: the Button presses down to half its height and springs back up with a wobble, and the pillars rise 2 m one after another, each starting 0.3 s after the previous one and taking 0.6 s with a slight overshoot (ease out back). The pillars stay up.","cost":{"OX":0.0648,"A":0.1171,"PT":0.1066,"DT":0.0957},"best":0.0957,"bestId":"DT","saving":32.3,"ver":"v11.13"},{"id":"h1_door","name":"Door that swings open near the player","kind":"new","n":1,"complex":false,"base":"","prompt":"Add a player (tag it 'Player') that moves with WASD and, a few metres in front of it, a door named 'Door' (a box 1.2 m wide, 2 m tall and 0.1 m thick, standing on the ground). The door is hinged on its left edge: when the player comes within 2 m of the door it swings open 90 degrees around that edge over 0.6 s, and when the player walks away it swings shut again.","cost":{"OX":0.0469,"A":0.0995,"PT":0.1153,"DT":0.1235},"best":0.0995,"bestId":"A","saving":52.8,"ver":"v11.13"},{"id":"h2_pendulum","name":"Pendulum","kind":"new","n":2,"complex":false,"base":"","prompt":"Add an empty object named 'Pivot' 4 m above the ground and a 0.5 m sphere named 'Bob' hanging 3 m below it. The Bob swings like a pendulum forever: 45 degrees to each side of straight down, one full back-and-forth swing every 2 seconds, slowing down at each end and fastest at the bottom, staying 3 m from the Pivot the whole time.","cost":{"OX":0.0513,"A":0.0736,"PT":0.0918,"DT":0.0667},"best":0.0667,"bestId":"DT","saving":23.0,"ver":"v11.13"},{"id":"h3_coin","name":"Spinning coin you collect","kind":"new","n":3,"complex":true,"base":"","prompt":"Add a coin named 'Coin' (a flat cylinder 0.8 m wide and 0.1 m thick, standing upright like a wheel) with its centre 1 m above the ground, and a player (tag it 'Player') that moves with WASD, standing a few metres away. The coin spins around the vertical axis once a second and bobs 0.2 m up and 0.2 m down around its height, one bob every 2 seconds. When the player walks into the coin, it stops bobbing, pops up 1 m while shrinking to nothing over 0.4 s, then disappears.","cost":{"OX":0.0905,"A":0.1038,"PT":0.1164,"DT":0.1011},"best":0.1011,"bestId":"DT","saving":10.5,"ver":"v11.16"},{"id":"h4_patrol","name":"Guard patrol","kind":"new","n":4,"complex":true,"base":"","prompt":"Add two markers named 'A' and 'B' on the ground 10 m apart along X, and a guard named 'Guard' (a capsule 2 m tall with a small box on its front so you can see which way it faces) standing on A and facing B. When the scene starts the guard patrols forever: it walks to B at 2 m/s facing the way it walks, waits 1 second, turns around over 0.5 s, walks back to A, waits 1 second, turns around over 0.5 s, and so on.","cost":{"OX":0.0623,"A":0.0955,"PT":0.0781,"DT":0.0779},"best":0.0779,"bestId":"DT","saving":20.0,"ver":"v11.13"},{"id":"h5_wave","name":"Wave along a row of cubes","kind":"new","n":5,"complex":false,"base":"","prompt":"Add a row of eight 0.8 m cubes named 'Cube1' to 'Cube8' resting on the ground along +X, 1 m apart. Nothing moves until I press Space. Then a wave runs along the row: each cube hops 1 m up and lands back in 0.5 s, starting 0.1 s after the previous cube. Pressing Space again plays the wave again.","cost":{"OX":0.0451,"A":0.0541,"PT":0.1486,"DT":0.0608},"best":0.0541,"bestId":"A","saving":16.6,"ver":"v11.13"},{"id":"h6_heartbeat","name":"Heartbeat","kind":"new","n":6,"complex":false,"base":"","prompt":"Add a 1 m sphere named 'Heart' with its centre 1.5 m above the ground. It beats forever like a heart: a quick double beat, where it grows to 1.3 times its size and back twice in a row, each pulse taking 0.2 s, then it rests at its normal size until the next double beat. One double beat per second.","cost":{"OX":0.0383,"A":0.0902,"PT":0.0744,"DT":0.0872},"best":0.0744,"bestId":"PT","saving":48.5,"ver":"v11.13"},{"id":"h7_fan","name":"Fan that spins up and down","kind":"new","n":7,"complex":false,"base":"","prompt":"Add a ceiling fan named 'Fan' 3 m above the ground: four flat blades, each 1.5 m long, around a vertical axis. It starts still. When I press F it spins up smoothly from rest to 2 turns per second over 1 second and keeps spinning. When I press F again it slows down smoothly to a stop over 1 second.","cost":{"OX":0.0453,"A":0.0851,"PT":0.1325,"DT":0.1038},"best":0.0851,"bestId":"A","saving":46.8,"ver":"v11.13"},{"id":"h8_turret","name":"Turret that tracks the player","kind":"new","n":8,"complex":true,"base":"","prompt":"Add a turret named 'Turret': a base standing on the ground and, on top of it, a head named 'Head' with a barrel sticking out of its front. Add a player (tag it 'Player') that moves with WASD, a few metres away. The head always turns to aim at the player, turning only around the vertical axis and never faster than 90 degrees per second, so it lags behind when the player moves quickly around it. The base never moves.","cost":{"OX":0.0614,"A":0.0729,"PT":0.0863,"DT":0.0786},"best":0.0729,"bestId":"A","saving":15.8,"ver":"v11.13"},{"id":"h9_shake","name":"Sign that shakes","kind":"new","n":9,"complex":false,"base":"","prompt":"Add a sign named 'Sign' (a box 1.5 m wide, 1 m tall and 0.1 m thick) standing on a post. When I press E the sign shakes side to side along its width: 0.15 m each way at first, getting smaller and smaller, about 8 shakes in 0.6 s, and it ends exactly where it started. Pressing E again shakes it again.","cost":{"OX":0.0502,"A":0.1045,"PT":0.1246,"DT":0.1036},"best":0.1036,"bestId":"DT","saving":51.6,"ver":"v11.13"},{"id":"h10_crumble","name":"Crumbling platform","kind":"new","n":10,"complex":true,"base":"","prompt":"Add a player (tag it 'Player') that moves with WASD and, a few metres away, a crumbling platform named 'Platform' (a slab 3 m by 3 m, 0.3 m thick) floating with its top 3 m above the ground. When the player stands on it, it waits 0.5 s, shakes for 0.5 s, then falls, speeding up as it goes, and disappears once it has dropped 2 m. 3 seconds after it started falling it reappears in its original place, ready to crumble again.","cost":{"OX":0.0563,"A":0.1141,"PT":0.1508,"DT":0.1388},"best":0.1141,"bestId":"A","saving":50.7,"ver":"v11.13"},{"id":"h11_buoy","name":"Bobbing, rocking buoy","kind":"new","n":11,"complex":false,"base":"","prompt":"Add a buoy named 'Buoy' (an upright cylinder 1 m wide and 1.5 m tall) floating with its centre 0.5 m above the ground. It floats forever: it bobs 0.2 m up and 0.2 m down, one bob every 2 seconds, and at the same time it rocks from side to side, tilting up to 10 degrees each way, one rock every 3 seconds.","cost":{"OX":0.0447,"A":0.0601,"PT":0.1068,"DT":0.0719},"best":0.0601,"bestId":"A","saving":25.6,"ver":"v11.13"},{"id":"h12_spikes","name":"Spike trap","kind":"new","n":12,"complex":false,"base":"","prompt":"Add a spike trap: a flat tile named 'TrapBase' (2 m by 2 m, 0.1 m thick) lying on the ground, and a group of spikes named 'Spikes' (a few thin pointed boxes, 0.8 m tall) hidden just under the tile. The trap loops forever: the spikes shoot up 0.8 m in 0.1 s, stay up for 1 s, sink back down slowly over 0.5 s, then stay hidden for 1.5 s before shooting up again.","cost":{"OX":0.058,"A":0.0704,"PT":0.1361,"DT":0.0681},"best":0.0681,"bestId":"DT","saving":14.8,"ver":"v11.13"},{"id":"h13_lift","name":"Lift that carries the player","kind":"new","n":13,"complex":true,"base":"","prompt":"Add a player (tag it 'Player') that moves with WASD and, a few metres away, a lift named 'Lift' (a platform 2 m by 2 m, 0.2 m thick) lying on the ground. When I press E while the player stands on the lift, the lift rises 4 m over 2 seconds, easing in and out, carrying the player up with it. Pressing E again while standing on it takes it back down the same way. Pressing E when the player is not on the lift does nothing.","cost":{"OX":0.0477,"A":0.1324,"PT":0.1383,"DT":0.1052},"best":0.1052,"bestId":"DT","saving":54.6,"ver":"v11.13"},{"id":"h14_magnet","name":"Gem that flies to the player","kind":"new","n":14,"complex":true,"base":"","prompt":"Add a gem named 'Gem' (a 0.4 m cube, floating 1 m above the ground) that slowly spins around the vertical axis, and a player (tag it 'Player') that moves with WASD, standing at least 6 m away from it. When the player comes within 3 m of the gem, the gem flies to the player, speeding up as it goes, and disappears as soon as it reaches the player. While the player is farther than 3 m away, the gem stays where it is.","cost":{"OX":0.0626,"A":0.0766,"PT":0.13,"DT":0.0871},"best":0.0766,"bestId":"A","saving":18.3,"ver":"v11.13"},{"id":"h15_clock","name":"Ticking clock hand","kind":"new","n":15,"complex":false,"base":"","prompt":"Add a wall clock named 'Clock': a round face (a flat cylinder 2 m wide) standing upright with its front facing -Z and its centre 2 m above the ground, and a seconds hand named 'Hand' (a thin bar 0.9 m long) on the front of the face that starts at the centre and points straight up. Every second the hand ticks forward 6 degrees, clockwise as seen from the front: a quick snap that takes about 0.1 s, then it holds still until the next tick.","cost":{"OX":0.0498,"A":0.1229,"PT":0.1148,"DT":0.1467},"best":0.1148,"bestId":"PT","saving":56.6,"ver":"v11.13"},{"id":"h16_lean","name":"Player that leans into its run","kind":"new","n":16,"complex":true,"base":"","prompt":"Add a player (a capsule 2 m tall, tagged 'Player') that moves with WASD at about 4 m/s. While it moves, its body leans about 15 degrees into the direction it is moving (the top tips forward). When it stops, it springs back upright with a small wobble.","cost":{"OX":0.0477,"A":0.0926,"PT":0.0997,"DT":0.1411},"best":0.0926,"bestId":"A","saving":48.5,"ver":"v11.13"},{"id":"h17_throw","name":"Throw in an arc","kind":"new","n":17,"complex":false,"base":"","prompt":"Add a 0.5 m ball named 'Ball' sitting on a small post, its centre 1 m above the ground, and a flat target marker named 'Target' on the ground 8 m away along +X. When I press Space the ball flies to the Target in a smooth arc, rising to 3 m above the ground at the top, and lands on the Target 1.2 seconds after it left the post. Pressing Space again puts the ball back on its post and throws it again.","cost":{"OX":0.0444,"A":0.1067,"PT":0.1237,"DT":0.118},"best":0.1067,"bestId":"A","saving":58.4,"ver":"v11.13"},{"id":"h18_valve","name":"Valve that raises a shutter","kind":"new","n":18,"complex":true,"base":"","prompt":"Add a valve wheel named 'Valve' (a flat cylinder 1 m wide, standing upright with its front facing -Z, centre 1.5 m above the ground) and, 3 m to its right along +X, a shutter named 'Shutter' (a box 2 m wide, 2 m tall and 0.2 m thick) standing on the ground. While I hold Q, the valve turns clockwise as seen from the front at half a turn per second and the shutter rises 0.5 m per second, together. When I let go, both stop where they are. Once the shutter is 2 m up it stops there, and the valve stops turning with it.","cost":{"OX":0.0492,"A":0.1053,"PT":0.12,"DT":0.0998},"best":0.0998,"bestId":"DT","saving":50.7,"ver":"v11.13"},{"id":"e1_platform_values","name":"Platform: new distance and timings","kind":"edit","n":1,"complex":false,"base":"Moving platform","prompt":"Change the moving platform 'Platform': it should now travel 4 m along +X instead of 6 m, take 1.5 seconds each way instead of 2, and wait 2 seconds at each end instead of 1.","cost":{"OX":0.0401,"A":0.0435,"PT":0.0496,"DT":0.0481},"best":0.0435,"bestId":"A","saving":7.8,"ver":"v11.13"},{"id":"e2_bounce_squash","name":"Bounce: add squash on landing","kind":"edit","n":2,"complex":false,"base":"Bouncing crate","prompt":"Make the Bouncer's hop feel squishier: every time it lands it squashes to about 70% of its height while getting wider, then springs back to its normal shape. Keep the hop itself as it is.","cost":{"OX":0.0453,"A":0.0911,"PT":0.0652,"DT":0.0571},"best":0.0571,"bestId":"DT","saving":20.7,"ver":"v11.14"},{"id":"e3_glide_heavier","name":"Glide: heavier, with overshoot","kind":"edit","n":3,"complex":false,"base":"Glide to a target on Space","prompt":"Make Mover's glide to Goal feel heavier: it should take 2 seconds instead of 1, start off slowly, and overshoot Goal by about 1 m before settling back onto it. Pressing Space still starts it, and it still ends with Goal's rotation.","cost":{"OX":0.0506,"A":0.1809,"PT":0.148,"DT":0.077},"best":0.077,"bestId":"DT","saving":34.2,"ver":"v11.13"},{"id":"e4_more_pillars","name":"Pillars: two more, rising higher","kind":"edit","n":4,"complex":true,"base":"Button, wobble, staggered pillars","prompt":"Change the pillars: add 'Pillar4' and 'Pillar5' at the end of the row, with the same size and spacing as the others, and make all five pillars rise 3 m instead of 2 m, still one after another 0.3 s apart with the same slight overshoot. The button stays as it is.","cost":{"OX":0.0707,"A":0.0772,"PT":0.0781,"DT":0.0749},"best":0.0749,"bestId":"DT","saving":5.7,"ver":"v11.14"},{"id":"e5_bouncer_row","name":"Bouncer: copy into a staggered row","kind":"edit","n":5,"complex":true,"base":"Bouncing crate","prompt":"Add five more 1 m cubes named 'Bouncer2' to 'Bouncer6' in a row along +X, 2 m apart, starting 2 m from the Bouncer. Each hops exactly like the Bouncer, but each one starts 0.15 s after the one before, so a wave runs along the row.","cost":{"OX":0.0538,"A":0.0729,"PT":0.0712,"DT":0.3221},"best":0.0712,"bestId":"PT","saving":24.5,"ver":"v11.13"},{"id":"e6_crate_trio","name":"Sequence: copy to 3 crates, full spin","kind":"edit","n":6,"complex":true,"base":"One-shot sequence","prompt":"Add two more crates, 'Crate2' and 'Crate3', the same size as the Crate, in a row along +X: Crate2 2 m from the Crate and Crate3 2 m further. Each plays the same sequence as the Crate, starting 0.3 s after the one before. Then change all three so they spin a full turn (360 degrees) instead of half a turn; keep everything else, including the timings.","cost":{"OX":0.0574,"A":0.0827,"PT":0.098,"DT":0.0806},"best":0.0806,"bestId":"DT","saving":28.8,"ver":"v11.13"},{"id":"e7_two_moons","name":"Orbit: faster moon plus a second one","kind":"edit","n":7,"complex":false,"base":"Orbit","prompt":"Make the Moon go round twice as fast (one lap every 2 seconds), and add a second, smaller moon named 'Moon2' (a 0.3 m sphere) that circles the Planet on the same flat plane, 5 m from its centre, one lap every 6 seconds, going round the other way.","cost":{"OX":0.0466,"A":0.0872,"PT":0.0832,"DT":0.0837},"best":0.0832,"bestId":"PT","saving":44.0,"ver":"v11.13"},{"id":"e8_drone_trio","name":"Drone: two more, all bobbing","kind":"edit","n":8,"complex":true,"base":"Springy follow drone","prompt":"Add two more drones, 'Drone2' and 'Drone3', that follow the player just like the Drone, at the same height, but 1.5 m to the player's left (towards -X) and right (towards +X). Then make all three drones gently bob 0.2 m up and down while they hover, once every 2 seconds. Keep their springy follow.","cost":{"OX":0.0654,"A":0.0929,"PT":0.0915,"DT":0.0947},"best":0.0915,"bestId":"PT","saving":28.5,"ver":"v11.14"},{"id":"e9_cart_stops","name":"Cart: faster, with stops","kind":"edit","n":9,"complex":true,"base":"Waypoint loop facing travel","prompt":"Make the Cart drive at 6 m/s instead of 4, and stop for 1 second at each marker before it sets off towards the next one. It still always faces the direction it is driving.","cost":{"OX":0.041,"A":0.0683,"PT":0.0562,"DT":0.0737},"best":0.0562,"bestId":"PT","saving":27.0,"ver":"v11.13"},{"id":"e10_gate_plates","name":"Gate: second plate, slower, with a wait","kind":"edit","n":10,"complex":true,"base":"Gate on a pressure plate","prompt":"Add a second pressure plate named 'Plate2' a few metres from the first; standing on either plate opens the gate. Make the gate slide down more slowly, over 1.5 seconds, and when the player steps off, wait 1 second before it slides back up.","cost":{"OX":0.0548,"A":0.0938,"PT":0.0937,"DT":0.1022},"best":0.0937,"bestId":"PT","saving":41.5,"ver":"v11.13"},{"id":"e11_cart_pair","name":"Cart: a second cart opposite, slower","kind":"edit","n":11,"complex":true,"base":"Waypoint loop facing travel","prompt":"Add a second cart named 'Cart2', the same as the Cart, that drives the same loop around the markers in the same direction, starting on P3 at the same moment the Cart starts on P1. Then make both carts drive at 3 m/s instead of 4.","cost":{"OX":0.048,"A":0.066,"PT":0.0652,"DT":0.0557},"best":0.0557,"bestId":"DT","saving":13.8,"ver":"v11.13"},{"id":"e12_platform_trio","name":"Platform: copy to 3, staggered, shorter waits","kind":"edit","n":12,"complex":true,"base":"Moving platform","prompt":"Add two more platforms, 'Platform2' and 'Platform3', the same as the Platform, 4 m and 8 m from it along +Z, moving the same way along +X. Each starts 1 second after the one before. Then make all three wait 0.5 seconds at each end instead of 1.","cost":{"OX":0.0552,"A":0.077,"PT":0.0667,"DT":0.268},"best":0.0667,"bestId":"PT","saving":17.2,"ver":"v11.16"}],"tot":{"OX":1.99,"A":3.521,"PT":4.075,"DT":3.875,"best":3.115},"pct":36.1,"avg":33.9,"med":34.2,"top":{"name":"Throw in an arc","v":58.4},"low":{"name":"Pillars: two more, rising higher","v":5.7},"wins":39,"n":39,"asof":"13 December 2026","draft":false,"passes":{"OX":[117,117],"DT":[117,117],"A":[112,112],"PT":[116,116]},"firsttry":"To be fair about it: on the last 5 tasks, which it had never seen, 2 broke on the first try and needed command fixes, 1 lost on cost and 2 were clean wins. All fixed since.","costdef":"Each run is priced as if it shared nothing with earlier runs except the agent's fixed start-up prompt, which is the same for every tool. Any other cached text a run reuses from a previous run is charged as if written fresh, while caching within the run counts normally. The same rule applies to every tool.","versions":["v11.13","v11.14","v11.16"],"calls":{"OX":3,"A":14,"PT":15,"DT":12}};
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const usd = v => "$" + v.toFixed(2), usd3 = v => "$" + v.toFixed(3), pc = v => Math.round(v) + "%";
+const NAME = { OX: "Octoputs", A: "C# scripts", PT: "PrimeTween", DT: "DOTween" };
+const T = D.tot, n = D.n;
+if (D.draft) document.getElementById("draft").hidden = false;
+document.getElementById("title").textContent = `AI agents build Unity movement up to ${pc(D.top.v)} cheaper`;
+document.getElementById("lead").textContent = `My agents and I gave Claude Code (Sonnet 5.5) ${n} movement tasks, from new motions to changes to existing ones, and had it build each one 3 times: with plain C# scripts, PrimeTween, DOTween and Octoputs. Every result is tested in Play mode. Octoputs was the cheapest on ${D.wins === n ? "all " + n : D.wins + " of " + n}, and ${pc(D.pct)} cheaper in total than the cheapest other tool on each task.`;
+const figs = [[`${D.wins} of ${n}`, "tasks where Octoputs is cheapest"], [pc(D.pct), "cheaper in total"], ["x" + (T.A / T.OX).toFixed(1), "cheaper than plain C# scripts"], ...(D.calls ? [[String(D.calls.OX), `tool calls per task, vs ${Math.min(D.calls.A, D.calls.PT, D.calls.DT)} to ${Math.max(D.calls.A, D.calls.PT, D.calls.DT)}`]] : [])];
+document.getElementById("figs").innerHTML = figs.map(f => `<div class="fig1"><b>${esc(f[0])}</b><span>${esc(f[1])}</span></div>`).join("");
+document.getElementById("totTitle").textContent = `Cost to build all ${n} tasks`;
+
+const bars = [{ id: "OX", name: "Octoputs", v: T.OX }, { id: "best", name: "Cheapest other, per task", v: T.best }, { id: "A", name: NAME.A, v: T.A }, { id: "DT", name: NAME.DT, v: T.DT }, { id: "PT", name: NAME.PT, v: T.PT }].sort((x, y) => x.v - y.v);
+const max = Math.max(...bars.map(b => b.v)) * 1.04, rw = T.OX / max * 100;
+document.getElementById("bars").innerHTML = bars.map(b => {
+  const mine = b.id === "OX", w = b.v / max * 100;
+  return `<div class="bar${mine ? " me" : ""}${b.id === "best" ? " ghost" : ""}"><span class="n">${esc(b.name)}</span><span class="t">`
+    + (mine ? `<span class="f" style="width:${w.toFixed(1)}%"></span>` : `<span class="f" style="width:${rw.toFixed(1)}%"></span><span class="x" style="left:${rw.toFixed(1)}%;width:${(w - rw).toFixed(1)}%"></span><span class="ref" style="left:${rw.toFixed(1)}%"></span>`)
+    + `</span><span class="v">${usd(b.v)}</span><span class="r">${mine ? "" : "x" + (b.v / T.OX).toFixed(1)}</span></div>`;
+}).join("");
+const sv = D.tasks.map(t => t.saving).sort((a, b) => b - a), smax = 60;
+document.getElementById("svs").innerHTML = [["Best", D.top.v, D.top.name], ["Average", D.avg, ""], ["Median", D.med, ""]].map(([k, v, c]) => `<div><b>${pc(v)}</b><span>${k}${c ? ": " + esc(c.toLowerCase()) : ""}</span></div>`).join("");
+document.getElementById("asof").textContent = "Claude Code with Sonnet 5.5" + (D.asof ? `, final runs of ${D.asof}.` : ".") + " A quick check on Opus 5.5 gave the same result: 37% cheaper in total.";
+
+const order = ["OX", "A", "PT", "DT"];
+const starter = D.tasks.filter(t => t.kind === "starter");
+function card(t) {
+  const oc = t.cost.OX, pts = order.map(id => ({ id, cost: t.cost[id] })), tm = Math.max(...pts.map(p => p.cost));
+  const rows = [...pts].sort((x, y) => x.cost - y.cost).map(p => {
+    const me = p.id === "OX", w = p.cost / tm * 100, r = oc / tm * 100;
+    const bar = me ? `<span class="f" style="width:${w.toFixed(1)}%"></span>` : `<span class="f" style="width:${r.toFixed(1)}%"></span><span class="x" style="left:${r.toFixed(1)}%;width:${(w - r).toFixed(1)}%"></span>`;
+    return `<div class="mrow${me ? " me" : ""}"><span class="n">${esc(NAME[p.id])}</span><span class="t">${bar}</span><span class="v">${usd3(p.cost)}</span><span class="r">${me ? "" : "x" + (p.cost / oc).toFixed(1)}</span></div>`;
+  }).join("");
+  return `<article class="card"><div class="clip"><video src="clips/${t.id}.mp4" poster="clips/${t.id}.jpg" autoplay muted loop playsinline preload="metadata" aria-label="${esc(t.name)}"></video><span class="ph" hidden>${esc(t.name)}</span></div>
+  <div class="in"><span class="tag">${t.complex ? "Complex" : "Simple"}</span><h3>${esc(t.name)}</h3><span class="win">${pc(t.saving)} cheaper than the next best</span><p class="prompt">${esc(t.prompt)}</p><button class="more" type="button">Full prompt</button>
+  <div class="mini" aria-label="Cost per approach on this task">${rows}</div></div></article>`;
+}
+document.getElementById("grid").innerHTML = starter.map(card).join("");
+const topIds = ["h17_throw", "h15_clock", "h13_lift", "h1_door", "h9_shake", "h18_valve"];
+const tops = topIds.map(id => D.tasks.find(t => t.id === id)).filter(Boolean).sort((a, b) => b.saving - a.saving);
+document.getElementById("grid2").innerHTML = tops.map(card).join("");
+["grid", "grid2"].forEach(g => document.getElementById(g).addEventListener("click", e => {
+  const b = e.target.closest(".more"); if (!b) return;
+  const p = b.previousElementSibling; p.classList.toggle("open"); b.textContent = p.classList.contains("open") ? "Less" : "Full prompt";
+}));
+const others = D.tasks.filter(t => t.kind !== "starter");
+document.getElementById("moreTitle").textContent = `${others.length} more tasks: new motions, and changes to existing ones`;
+function table(el, list) {
+  const head = `<thead><tr><th>Task</th>${order.map(id => `<th class="num${id === "OX" ? "" : " o"}">${NAME[id]}</th>`).join("")}<th>Saving</th></tr></thead>`;
+  document.getElementById(el).innerHTML = head + "<tbody>" + list.map(t => {
+    const sub = t.kind === "edit" ? `Starts from: ${t.base}` : (t.complex ? "Complex" : "Simple");
+    return `<tr><td class="nm"><b>${esc(t.name)}</b><span>${esc(sub)}</span><details class="p"><summary>Prompt</summary><p>${esc(t.prompt)}</p></details></td>`
+      + order.map(id => `<td class="num c${id === "OX" ? " ox" : " o"}${id !== "OX" && t.cost[id] === t.best ? " best" : ""}">${usd3(t.cost[id])}</td>`).join("")
+      + `<td class="sv"><div class="svb"><span class="t"><i style="width:${(t.saving / smax * 100).toFixed(1)}%"></i></span><b>${pc(t.saving)}</b></div></td></tr>`;
+  }).join("") + "</tbody>";
+}
+table("newTable", others.filter(t => t.kind === "new"));
+table("editTable", others.filter(t => t.kind === "edit"));
+
+if ("IntersectionObserver" in window && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  document.documentElement.classList.add("js-anim");
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add("go"); io.unobserve(e.target); } }), { threshold: 0.35 });
+  document.querySelectorAll("#bars, #spark, #callBars, .mini").forEach(el => io.observe(el));
+}
+document.querySelectorAll(".clip video").forEach(v => v.addEventListener("error", () => { v.style.display = "none"; v.nextElementSibling.hidden = false; }));
+
+const has = { OX: "Octoputs, its agent skills and the <code>octoputs_motion</code> command", A: "C# MonoBehaviours only", PT: "PrimeTween 1.5.3", DT: "DOTween 1.3.045" };
+const P = D.passes || {};
+document.getElementById("armsCostH").textContent = `Cost, ${n} tasks`;
+if (!D.passes) { document.getElementById("passH").remove(); }
+document.querySelector("#armsTable tbody").innerHTML = order.slice().sort((x, y) => T[x] - T[y]).map(id => {
+  const wins = D.tasks.filter(t => id === "OX" ? t.cost.OX < t.best : t.cost[id] === Math.min(...order.map(k => t.cost[k]))).length;
+  return `<tr class="${id === "OX" ? "me" : ""}"><td data-l="Approach">${NAME[id]}</td><td data-l="Has">${has[id]}</td><td class="num" data-l="Cost">${usd(T[id])}</td><td class="num" data-l="Cheapest on">${wins} of ${n}</td>${D.passes ? `<td class="num" data-l="Passed">${P[id] ? P[id][0] + " of " + P[id][1] : "–"}</td>` : ""}</tr>`;
+}).join("");
+if (D.calls) {
+  const C = Object.keys(NAME).map(id => ({ id, v: D.calls[id] })).sort((x, y) => x.v - y.v), cmax = Math.max(...C.map(r => r.v));
+  document.getElementById("callBars").innerHTML = C.map(r => `<div class="bar${r.id === "OX" ? " me" : ""}"><span class="n">${NAME[r.id]}</span><span class="t"><span class="f" style="width:${(r.v / cmax * 100).toFixed(1)}%"></span></span><span class="v">${r.v}</span><span class="r">${r.id === "OX" ? "" : "x" + +(r.v / D.calls.OX).toFixed(1)}</span></div>`).join("");
+} else document.getElementById("callsBox").hidden = true;
+document.getElementById("costdef").textContent = D.costdef;
+document.getElementById("billStep").textContent = "The API cost of the whole session, follow-ups included, each run priced on its own";
+document.getElementById("firsttry").textContent = D.firsttry;
+document.querySelector("#taskTable tbody").innerHTML = D.tasks.map(t => `<tr><td data-l="Task"><b>${esc(t.name)}</b></td><td data-l="Prompt">${esc(t.prompt)}</td></tr>`).join("");
+}
+if(matchMedia('(prefers-reduced-motion: reduce)').matches)document.querySelectorAll('.ed video').forEach(v=>{v.removeAttribute('autoplay');v.pause();v.controls=true});
+</script>
+</body>
+</html>

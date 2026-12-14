@@ -44,4 +44,14 @@ if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload changelog/"; exit 1 }
 scp -i $key -r "$here\news" "${server}:${remote}/"
 if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload news/"; exit 1 }
 
+# Octoputs AI movement cost benchmark page and its clips.
+ssh -i $key $server "mkdir -p ${remote}/octoputs/benchmark"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to create octoputs/benchmark/"; exit 1 }
+
+scp -i $key "$here\octoputs\benchmark\index.html" "$here\octoputs\benchmark\mascot.png" "${server}:${remote}/octoputs/benchmark/"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload octoputs/benchmark/index.html and mascot.png"; exit 1 }
+
+scp -i $key -r "$here\octoputs\benchmark\clips" "$here\octoputs\benchmark\editor" "${server}:${remote}/octoputs/benchmark/"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload octoputs/benchmark/clips and editor"; exit 1 }
+
 Write-Host "Done. https://jungleteam.org" -ForegroundColor Green
