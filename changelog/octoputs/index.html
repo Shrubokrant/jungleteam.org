@@ -111,7 +111,22 @@
 <div class="liana-sep" aria-hidden="true"></div>
 <main>
 <p class="missing" id="missing"></p>
-<div class="versions"><a href="#v1.2.1">1.2.1</a><a href="#v1.1.3">1.1.3</a><a href="#v1.1.2">1.1.2</a><a href="#v1.1.1">1.1.1</a><a href="#v1.1.0">1.1.0</a></div>
+<div class="versions"><a href="#v1.2.3">1.2.3</a><a href="#v1.2.2">1.2.2</a><a href="#v1.2.1">1.2.1</a><a href="#v1.1.3">1.1.3</a><a href="#v1.1.2">1.1.2</a><a href="#v1.1.1">1.1.1</a><a href="#v1.1.0">1.1.0</a></div>
+<section class="release" id="v1.2.3">
+    <h2><a href="#v1.2.3">1.2.3</a></h2>
+    <h3>5 December 2026</h3>
+<h4>Fixed</h4>
+<ul><li>
+Updating to 1.2.1 or 1.2.2 could stop Unity with about 55 compile errors (Jungle Motion's spring and oscillator modifiers went missing). If your project already shows these errors, delete the folder Assets/Plugins/Jungle/Octoputs - 3D Drag And Drop, restart Unity, then import 1.2.3.
+</li></ul>
+</section>
+<section class="release" id="v1.2.2">
+    <h2><a href="#v1.2.2">1.2.2</a></h2>
+    <h3>2 December 2026</h3>
+<ul><li>
+Importing the update no longer fails with "is not a valid expression" and a cascade of missing-type errors: the minimum Jungle package versions written into the plugin are now in a form Unity accepts.
+</li></ul>
+</section>
 <section class="release" id="v1.2.1">
     <h2><a href="#v1.2.1">1.2.1</a></h2>
     <h3>2 December 2026</h3>
