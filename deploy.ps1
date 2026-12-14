@@ -54,4 +54,14 @@ if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload octoputs/benchmark/inde
 scp -i $key -r "$here\octoputs\benchmark\clips" "$here\octoputs\benchmark\editor" "${server}:${remote}/octoputs/benchmark/"
 if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload octoputs/benchmark/clips and editor"; exit 1 }
 
+# Benchmarks index (links to each plugin's benchmark page).
+ssh -i $key $server "mkdir -p ${remote}/benchmarks"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to create benchmarks/"; exit 1 }
+
+scp -i $key "$here\benchmarks\index.html" "${server}:${remote}/benchmarks/index.html"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload benchmarks/index.html"; exit 1 }
+
+scp -i $key "$here\privacy.html" "$here\tos.html" "${server}:${remote}/"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload privacy.html and tos.html"; exit 1 }
+
 Write-Host "Done. https://jungleteam.org" -ForegroundColor Green

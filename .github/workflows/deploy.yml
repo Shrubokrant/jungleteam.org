@@ -25,4 +25,8 @@ jobs:
           scp -i /tmp/key -o StrictHostKeyChecking=no foliage.css foliage.js root@204.168.245.80:/var/www/jungleteam/
           scp -i /tmp/key -o StrictHostKeyChecking=no -r foliage root@204.168.245.80:/var/www/jungleteam/
           scp -i /tmp/key -o StrictHostKeyChecking=no -r changelog news root@204.168.245.80:/var/www/jungleteam/
+          scp -i /tmp/key -o StrictHostKeyChecking=no privacy.html tos.html root@204.168.245.80:/var/www/jungleteam/
+          ssh -i /tmp/key -o StrictHostKeyChecking=no root@204.168.245.80 "mkdir -p /var/www/jungleteam/benchmarks /var/www/jungleteam/octoputs/benchmark"
+          scp -i /tmp/key -o StrictHostKeyChecking=no benchmarks/index.html root@204.168.245.80:/var/www/jungleteam/benchmarks/index.html
+          scp -i /tmp/key -o StrictHostKeyChecking=no -r octoputs/benchmark/. root@204.168.245.80:/var/www/jungleteam/octoputs/benchmark/
           rm /tmp/key
