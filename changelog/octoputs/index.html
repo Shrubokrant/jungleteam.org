@@ -117,293 +117,77 @@
     <h3>15 December 2026</h3>
 <h4>Added</h4>
 <ul><li>
-jungle_add action=set reaches fields inside list items (<code>attachingProcess.processes[1].operations[1].channels.rotation=Off</code>; <code>[n]</code> from 1, <code>[PartName]</code> by name, no brackets for a one-item list) and <code>+=</code> works on such paths; jungle_read catalog=&lt;PartName&gt; lists a part's fields and what each one takes.
+<strong>octoputs_motion</strong> AI command: one call makes objects move on their own (bounce, platform, door on a hinge, pendulum, spin, orbit, springy follow, waypoint loop, pickup, throw, rows of objects one after another). It starts on play, on a key, in a zone, near or on touch of something, or on any condition, and builds a Transformer motion you can edit in the Inspector. It can also create and place objects, copy them with their motions, edit or list what it made, and says in plain words what each motion does. The new <strong>octoputs-moving-objects</strong> skill shows AI agents how to use it.
 </li><li>
-octoputs_motion: a motion given to both an object and its child (targets=Coin,Coin/Body) goes on the parent only, since the child moves with it, and the reply says so; the tool description has a pop-up-and-vanish pickup recipe.
+<strong>octoputs_character</strong> AI command: a walking character in one call, with <code>speed=</code> and <code>height=</code>.
 </li><li>
-octoputs_motion: a looping whole turn (rotate=0,360,0 loop=loop) is made as a steady spin, so it keeps its speed next to other motions on the same object; start="near:X radius=1.5 tag=Player" is understood; editing one of a numbered row (Platform, Platform2...) says which ones still run the old motion; a warning when name=A||B is missing for several motions; shorter option help; the moving-objects skill tells agents to load only octoputs_motion.
+AI skills are shorter, so every AI session with Octoputs installed starts cheaper, and AI agents can now edit fields inside list items with <code>jungle_add</code>.
 </li><li>
-octoputs_motion: editing some of a staggered row keeps each object's own wait (and says so); a copy whose name is taken by an object elsewhere takes the next free number instead of replacing it; the tool description gives exact bob and one-after-another recipes.
+<strong>When Done</strong> on Transformer motions runs any process once the motion ends (hide, destroy, play the next motion), and <strong>When False</strong> can <strong>Pause</strong> a While True motion and carry on later.
 </li><li>
-Octoputs AI skill descriptions are about a quarter as long, so every AI session that has Octoputs installed starts cheaper. octoputs_motion action=list also gives where the objects a motion names (to=, follow=, pivot=) are, and replies drop the re-run reminder.
+<strong>Go And Return</strong> destination: one motion for recoils, flinches and knock-downs.
 </li><li>
-octoputs_motion tool description lists the common recipes (hop, spin, patrol, door, lift, pickup, throw, copies...), so agents move objects without loading a skill; the moving-objects skill (1.16.0) is now a short pointer and the character skill says when it is not needed.
+<strong>Sequence</strong> destination: <strong>Loop From</strong> (play an intro once, then loop the rest) and <strong>Continue From End</strong> (each loop starts where the last ended, like a clock hand).
 </li><li>
-octoputs-moving-objects skill: shorter, without the rows the octoputs_motion tool already explains.
+<strong>Hinge</strong> constraint and <strong>Hinge Angle</strong> value: doors, lids, levers, valves and dials that turn as you drag them.
 </li><li>
-octoputs-character skill: SKILL.md keeps the one-call quick start; presets, tuning, reactions, common issues and the API moved to reference.md beside it, read only when needed.
+New conditions and values: <strong>Toggle</strong>, <strong>Latch</strong>, <strong>Not</strong>, <strong>All Or Any</strong>, <strong>Once Released</strong>, <strong>Ramp</strong>, <strong>Random Prefab / Material / Sound / Sprite</strong>, and values that read and write lights, colliders, rigidbodies and UI directly.
 </li><li>
-octoputs_motion: action=list says which scene objects a motion starts on and passes through (marks: starts is on P1; at=0,0.3,8 is on P2).
+Character pieces that need no character component: <strong>Jump Character</strong>, <strong>Launch Character</strong>, <strong>Face Move Direction</strong>, <strong>Push Loose Bodies</strong>, <strong>Crouch Capsule</strong>, and <strong>Is On Ground</strong>, <strong>Landed</strong>, <strong>Landing Speed</strong> and <strong>Object Speed</strong> for sounds and animation.
 </li><li>
-octoputs_motion: action=copy takes position=, steps=, mods= and the other motion settings to change the copies in the same call (offset=0,0,0 copies in place); a spinning motion with weight= says the weight scales how fast it turns.
+Effects and UI: <strong>Spawn Prefab</strong>, <strong>Wait For Particles</strong>, the <strong>Play Effect</strong> preset, <strong>Fill Rect</strong> with a <strong>Fill Bar</strong> preset, <strong>Set Cursor Image</strong>, and <strong>Throw Arc Shape</strong> with the <strong>Throw Aim</strong> preset.
 </li><li>
-octoputs_motion: replies for spinning motions name the world axis each turn goes around and which way it turns, seen from where you would look at it, and the skill has a recipe for wheels and discs.
+The Drag Hand has an optional hand cursor and a hand model anchor that rides on what you hold.
 </li><li>
-octoputs_motion: a motion that faces the way it travels (Turn To Face) starts facing its first leg, so it does not turn on the spot when it starts; action=edit applies position=, rotation= and scale= too.
+<strong>Spring</strong> modifier can spring rotation; <strong>Look At</strong> can keep upright; <strong>Repel</strong> can make objects <strong>Lean</strong> away; Rotate Over Time can <strong>Swing</strong>.
 </li><li>
-octoputs_motion: re-running a motion with the same name changes only what is passed (its loop, modifiers and start stay, as with action=edit); =none drops a setting. action=catalog also finds number sources such as Ramp.
+<strong>Data Storage</strong>: Vector2 and Material entries, a <strong>Note</strong> on every entry, and an inspector grouped by type with search, tags and categories.
 </li><li>
-octoputs_motion: a key-started motion made of relative moves warns that each press plays on from where the last left it, and says to start with at= time=0 to begin from the same spot.
+Two new prefab collections in the Jungle Hub, <strong>Octoputs Draggables</strong> and <strong>Octoputs Attachment Points</strong>, plus a <strong>Placement Hand</strong> for grid placement.
 </li><li>
-octoputs_motion: replies say which way a rotate= turns (seen from above for y, from the front for z).
-</li><li>
-Spring modifier: Springs (Position, Rotation, Position And Rotation). Rotation makes a turn overshoot and wobble back to the target's angle, such as a body springing upright after a lean.
-</li><li>
-Transformer: While True motions have When False (Finish, Pause). Pause stops the motion where it stands and carries on from there when the Condition is true again; octoputs_motion start=hold:Key back=false uses it (a valve turned only while a key is held).
-</li><li>
-octoputs_character: speed= (walk speed in m/s; Sprint and Crouch keep their ratio) and height= (capsule height in m).
-</li><li>
-octoputs_motion: action=list on a looping motion says how to do something at a point of it every loop (a squash on each landing): add a step to that loop, not a second motion timed with delay=.
-</li><li>
-octoputs_motion: several motions in one call (<code>name="Bob||Rock" steps="...||..."</code>, any other argument split the same way or shared); each motion in the reply says in plain words what it does in play (where a follower settles, which axes it turns on, how fast, whether it runs until stopped); a loop timed by a delay to meet another loop's beat gets a warning to add a step to that loop instead.
-</li><li>
-<strong>Toggle</strong>, <strong>Latch</strong>, <strong>Not</strong> and <strong>All Or Any</strong> conditions, and the <strong>Ramp</strong> value: one key switches something on and off, a condition stays true once met, and a number eases between two values while a condition holds (a fan spinning up and slowing down).
-</li><li>
-<strong>Sequence</strong> destination has <strong>Loop From</strong>: the steps before it play once as an intro, then the loop repeats the rest (a wave of objects that each wait once, then keep the same pace).
-</li><li>
-<strong>octoputs_motion</strong> AI command: <code>back=</code> takes step words for how a zone or key motion returns (<code>back="delay=1 time=1.5"</code>: wait 1 s once left, then return over 1.5 s), and <code>action=edit name="&lt;name&gt; Back"</code> sets them; a start made of zones or held keys (<code>zone:A or zone:B</code>) returns like a lone zone; <code>action=list</code> shows each moved object's position and size and those of the zones its starts name.
-</li><li>
-<strong>Return Home</strong> GameObject operation: puts an object straight back where its Transformer first found it, e.g. before hiding a crumbling platform that comes back in its original place.
-</li><li>
-<strong>octoputs_motion</strong> AI command: <code>action=create</code> replies with where it put each object; <code>action=edit</code> takes <code>steps="+..."</code> / <code>mods="+..."</code> to add a last step or one more modifier; <code>action=copy</code> without <code>offset=</code> carries on the row the object ends (same gap and stagger); copies and listings say how long each staggered object waits.
-</li><li>
-<strong>Sequence</strong> destination has <strong>Continue From End</strong>: when looping, each pass starts where the last one ended (a clock hand ticking round, a block climbing stair after stair). <strong>Once Released</strong> condition: follows another, but only after it has been false once, so a condition already true at the start (an object resting on the ground) does not count as turning true.
-</li><li>
-<strong>octoputs_motion</strong> AI command: a looping motion of moves and turns that ends elsewhere carries on from there each pass (<code>loop=restart</code> replays it); a start that plays each time a condition turns true waits for a real change; an object sent <code>to=</code> a character or physics body overlaps it instead of shoving it away; turns of 360 degrees or more are kept whole.
-</li><li>
-<strong>octoputs_motion</strong> AI command: <code>start=</code> combines conditions (<code>zone:Plate &amp; key:E</code>, <code>!</code>, <code>|</code>, <code>toggle(key:F)</code>, <code>latch(...)</code>), and <code>while:</code> plays only while one is true; <code>set=</code> changes any setting of the motion itself (a weight read from any value, fades); every field of a part takes an object or another part by name; <code>action=copy</code> copies an object with its motions in a row; <code>create=</code> takes one kind per target and <code>Parent/Child</code> names. Looking at an object now aims at its position in the scene.
-</li><li>
-<strong>When Done</strong> on Transformer motions: any process runs on the moved object once the motion finishes by itself (deactivate or destroy it, play its next motion, set a value), with no script.
-</li><li>
-<strong>octoputs_motion</strong> AI command: <code>pivot=</code> turns a motion around an edge of the object, a point or another object (a door on its hinge, a pendulum); <code>start=near:Object radius=2</code> plays while something is close; <code>start=touch</code> plays once when something touches the object, over its other motions; <code>start=</code> also takes any condition by name; <code>then=</code> runs any process or GameObject/Transformer operation by name through When Done; <code>action=edit</code> changes only the arguments you pass on motions it made, on any number of objects (<code>action=list</code> shows what each was made with). A second motion that also plays on start now adds on top of the first instead of waiting behind it.
-</li><li>
-<strong>octoputs_motion</strong> AI command: one call makes objects move on their own (bounce, back-and-forth platform, glide to a target, a chain of moves, spins and squashes, orbits, springy follows, waypoint loops, several objects one after another) on start, on a key, or while something stands on a plate, as a Transformer motion you can edit in the Inspector. Any Octoputs target or modifier can be named in the call (e.g. Spring, Turn To Face, Artificial Orbit), and action=catalog lists them with their fields. The same call can create and place missing objects and saves the scene. The new <strong>octoputs-moving-objects</strong> skill tells AI agents how to use it.
-</li><li>
-<strong>Go And Return</strong> destination: one motion for recoils, flinches, hit reactions and knock-downs. It goes to an offset from where the object rests with one time and curve, holds, and comes back with another. <strong>Along Direction</strong> pushes it the way a hit came from, and playing it again before it is home never makes it drift.
-</li><li>
-<strong>Look At</strong> has <strong>Keep Upright</strong>: it only turns around its up direction, like a turret on a stand, without building the look point from math values.
-</li><li>
-<strong>Children In Hierarchy</strong> (was Children Of): find it by searching "hierarchy". Its Whole Tree walk has <strong>Max Depth</strong>, to list everything under a parent down to a given level.
-</li><li>
-<strong>Spawn Prefab</strong> operation: copies a prefab at an object and runs commands on the copy (Each Object). The prefab can come from a value, so an empty one spawns nothing.
-</li><li>
-<strong>Wait For Particles</strong> operation: holds until an object's particles have all finished, so Destroy can clean up a spent effect.
-</li><li>
-<strong>Play Effect</strong> preset (Effects): Spawn Prefab, Wait For Particles and Destroy, ready to pick.
-</li><li>
-<strong>Play One Shot</strong> has <strong>Quiet When Empty</strong>: a missing clip plays nothing without an error, for sounds read from a value that may be blank. A volume of 0 no longer takes an audio source.
-</li><li>
-Swing rotation for Rotate Over Time: rocks back and forth around an axis, never a full turn.
-</li><li>
-<strong>Trigger 3D Relay</strong> has <strong>Ignore Triggers</strong>: only solid objects are reported, so sensor zones and attack sweeps passing through are not.
-</li><li>
-<strong>Trigger 3D Relay</strong> has <strong>Recheck Overlaps</strong>: an object that leaves without Unity sending an exit (teleported, or moved while its collider was off) is reported as leaving on the next physics step.
-</li><li>
-Data Storage can hold a Vector2 (Vector2 Entry), and Vector2 From Data Storage reads it into any Vector2 field.
-</li><li>
-<strong>Data Storage</strong> entries have a <strong>Note</strong> (under Tags) for you and your team. Hover the entry's value to read it. Notes stay in the editor and never go into builds.
-</li><li>
-Two new prefab collections in the Jungle Hub, ready for your own models: <strong>Octoputs Draggables</strong> (a pooled Pick-Up with Heavy and Bouncy presets, a Placeable piece with green and red ghosts and a landing squash for floors, walls and tabletops, and a Card that lifts toward the camera) and <strong>Octoputs Attachment Points</strong> (Glide Slot, Wall Mount, Tabletop Mount, Grid Cell, Card Slot, Drop Pad and Relay Point). Octoputs Hands adds the <strong>Placement Hand</strong> that carries pieces over a grid and tells them whether the spot is free.
-</li><li>
-<strong>Random Prefab</strong>, <strong>Random Material</strong>, <strong>Random Sound</strong> and <strong>Random Sprite</strong> values: one asset picked at random from a list, kept for the whole run.
-</li><li>
-<strong>Hinge Angle</strong> value: how far a Constrainer's Hinge has turned, to open something when a dial reaches a number or a door is pulled far enough.
-</li><li>
-<strong>Hinge</strong> constraint for the Constrainer: the object stays in place and turns around an axis toward wherever a hand drags it, between two angles. For doors, lids, levers, valves and dials.
-</li><li>
-Data Storage can hold a Material (Material Entry), and Color From Data Storage and Material From Data Storage read a stored colour or material into any colour or material field.
-</li><li>
-Team Relation filter and Team Table asset (Create &gt; Jungle &gt; Data &gt; Team Table): pick objects by whether their team is hostile, friendly or neutral to yours.
-</li><li>
-<strong>Repel</strong>: a <strong>Push Style</strong> setting. <strong>Lean</strong> tips the object away from the sources around a pivot you pick, like a bush bending from its base, instead of moving it out of the field.
-</li><li>
-Jungle Hub refuses an update that would switch off another Jungle plugin you have, and says which plugin to update first. A plugin also stays switched off, with a message saying so, on a future Jungle version it was not made for, instead of breaking the build.
-</li><li>
-Monitor <strong>Ghosts</strong>: an <strong>Opacity</strong> slider next to the ghost count sets how solid the copies look.
-</li><li>
-<strong>Key Held</strong> value: a <strong>Gamepad</strong> setting adds a gamepad button or trigger that counts too, and joystick buttons (JoystickButton0 to 9) now read the gamepad in projects that use only the Input System package.
-</li><li>
-<strong>Data Storage</strong> inspector: entries are grouped by type, each group with its own + to add one. A search box filters by key, value, type or tag, and <strong>Remove N shown</strong> deletes just the matches. Every entry can carry <strong>Tags</strong>; click tags in the tag bar to show only the entries that have them. Give an entry a <strong>Category</strong> and it sits in a foldable section of that name inside its type group; right-click an entry to move it into a category another entry already uses.
-</li><li>
-<strong>Transmitter Signal</strong> event: a <strong>Match</strong> setting picks which broadcasts it fires on. Any hears everything, Some hears a list of signals you pick from the transmitter's own, None hears only broadcasts sent with no signal. Events set to one signal keep working.
-</li><li>
-New values that read and write a component directly: Light Color, Intensity, Range and Shadow Strength, Box Collider Size, Sphere Collider Radius, Collider Is Trigger, Rigidbody Mass and Linear Damping, Behaviour Enabled, Rect Transform Size and Pivot, Transform Local Scale and Local Position, and UI Color, UI Text and UI Font Size.
-</li><li>
-<strong>Launch Character</strong> (Character Controller Command): throws a character walked by Move Character upward, for bounce pads and springs.
-</li><li>
-<strong>Jump Character</strong>, <strong>Face Move Direction</strong> and <strong>Push Loose Bodies</strong> (Character Controller Command): jump to a height, turn the way you walk, and shove loose rigidbodies out of the way, each next to Move Character. The <strong>Walk Character</strong> and <strong>Jump From Ground</strong> presets put them together.
-</li><li>
-<strong>Fill Rect</strong> operation: shrinks a plain colour bar (an Image with no sprite) to an amount. <strong>Image Has Sprite</strong> condition, and a <strong>Fill Bar</strong> preset that uses Set Image Fill or Fill Rect to match the bar.
-</li><li>
-<strong>Throw Arc Shape</strong>: the path a thrown object will fly, up to where it lands. Draw it with Draw Shape, and use Point On Shape for the landing spot. The <strong>Throw Aim</strong> preset does both every frame.
-</li><li>
-<strong>Is On Ground</strong>, <strong>Landed</strong>, <strong>Landing Speed</strong> and <strong>Object Speed</strong>: values and an event that check an object by themselves, with no character component, for landing sounds, footsteps and animation.
-</li><li>
-<strong>Crouch Capsule</strong> constraint: lowers a character's capsule while crouching and stands it back up only when there is room.
-</li><li>
-Inspector: every Octoputs and Jungle component has a thin line under its header (purple for Octoputs, grey for Jungle) and a small Docs link at the bottom of its inspector that opens its documentation page.
-</li><li>
-<strong>Set Cursor Image</strong> operation (Application): draws the mouse cursor with an image, or puts the system arrow back. The Drag Hand has a <strong>Hand Cursor</strong> child: switch it on and the cursor becomes an open hand that closes while you hold something.
-</li><li>
-The Drag Hand has a <strong>Hand Anchor</strong> child: switch it on and put a hand model under it. It follows the cursor just off surfaces and rides on what you hold, at the spot you grabbed it.
-</li><li>
-Follow Cursor At Grab Depth destination and Is Constrained check, for holding objects that stay on a track.
-</li><li>
-Constrained Grabbables prefabs (door, drawer, lever, dial, slider and the rest) now show a simple placeholder mesh under a Model child on each moving part: swap it for your own mesh without touching the logic. Doors and levers push rigidbodies in their way.
+Jungle Hub refuses an update that would break another Jungle plugin you have, and says which one to update first.
 </li></ul>
 <h4>Changed</h4>
 <ul><li>
-The <strong>octoputs-setup-and-overview</strong> AI skill now has AI agents keep Reactors readable: checks for a key or signal go in the reaction's Only When list instead of a Conditional Process, step lists never sit inside each other (a Sequencer instead), and each kind of reaction gets its own Reactor on a child object.
+<strong>Kinematic Character is now built from Octoputs parts</strong> (Transformer motions through a Constrainer). The old Kinematic Motor and Kinematic Character components are gone: characters made with them need to be set up again (the <code>octoputs_character</code> command does it in one call). Air jumps are not available yet.
 </li><li>
-Inspector: hovering a field no longer lights up the background of its row and every box around it. Like Unity's own fields, only the value under the pointer highlights.
+<strong>Move Character</strong> only walks with gravity; jumping and facing the walk are separate operations. Existing characters keep working.
 </li><li>
-<strong>Set Transform over Time (Physics)</strong> inspector is laid out like the other Set Transform operations: Destination and Pivot first, then Modifiers, then <strong>Movement</strong>, <strong>Approach</strong>, <strong>Rotation</strong>, <strong>Rigidbody</strong> and <strong>Release</strong> sections, then Options. The old Physics box and its Config foldout are gone; your settings are unchanged.
+Shapes, curves and volumes moved to their own package, Jungle Shapes, which installs with Octoputs. Your scenes and prefabs keep working.
 </li><li>
-The window that opens after an update shows a short clip of each new feature, one after another. Clips download from jungleteam.org and are not in the package, which keeps it smaller.
+The Hierarchy right-click menu has one Jungle submenu with a <strong>Set Up...</strong> window, replacing Quick Create.
 </li><li>
-A hinged door, lid, lever or wheel held by the Drag Hand turns to follow the cursor, even a door seen head on. A hinged object also keeps its angle after you let go.
+<strong>Sequencer</strong> scrubbing is smooth and responsive, with Shift for fine scrubbing and comma / period to step one frame.
 </li><li>
-The Hierarchy right-click menu has one Jungle submenu: Drag Hand and Physical Drag Hand at the top, then <strong>Set Up...</strong>, one window for changing the selected objects with Jungle components. Its Octoputs section has Make Attachable, Make Attachment Point and Quick Setup (they were under Octoputs), each greyed out with the reason when it does not fit. <strong>Add a Reaction</strong> in it picks a moment of the object (Begins or Ends) and then what happens. It replaces Quick Create, and the ready-made Grab Feedback, Seat Feedback, Button Juice and Tank Alarm setups are no longer listed.
+A dragged hinge (door, lid, lever, wheel) follows the cursor even head on, and keeps its angle when you let go.
 </li><li>
-A list that is the only thing in an Inspector tab or section no longer folds: its entries are always shown.
+The window after an update is more compact and shows short clips of the new features.
 </li><li>
-The Inspector footer shows the Octoputs logo on Octoputs components and the Jungle mark in colour on the others, without the product name.
-</li><li>
-A new <strong>Constrainer</strong> fills its <strong>Target</strong> with its own GameObject, so the field no longer looks unset. An empty Target still constrains its own GameObject.
-</li><li>
-<strong>Move Character</strong> only walks with gravity now. Jumping and turning to face the walk are the new Jump Character and Face Move Direction operations. Characters you already made keep jumping and turning.
-</li><li>
-<strong>Play One Shot</strong> takes one <strong>Clip</strong>. For variety, set it to Random Sound with several clips. Sounds that already had a list of clips keep picking from it.
-</li><li>
-<strong>Draw Throw Arc</strong> is replaced by Throw Arc Shape and the Throw Aim preset. Existing ones still draw.
-</li><li>
-The small footer under Jungle components shows the Jungle leaf instead of a Docs link; click it to open jungleteam.org. The ? in the component header still opens the docs.
-</li><li>
-<strong>Sequencer</strong> scrubbing: the scene now follows the playhead as you drag instead of catching up in jumps, and scrubbing forward no longer replays the whole sequence, so the editor stays responsive. Hold Shift while dragging on the ruler to scrub ten times finer, press comma or period to step one frame, and the time readout shows milliseconds.
-</li><li>
-Monitor <strong>Motion path</strong> and <strong>Rotation path</strong> have their own colours (cyan to yellow, green to pink) and draw over the ghosts, so they stay visible through them. The motion path marks every tenth of the run with a small cross instead of a dot, and the start of each Chain Targets step with a bigger numbered cross. <strong>Rotation path</strong> is now off by default: add it from the Monitor window.
-</li><li>
-<strong>Kinematic Character is now built from Octoputs parts.</strong> The Kinematic Motor, the Kinematic Character component and its abilities are gone. A character is a capsule moved by Transformer motions (Gravity, Walk, Jump, Sprint, Crouch, Ride Surface) through a Constrainer with Collide And Slide, Ground Snap and Crouch Capsule. The <code>octoputs_character</code> command and <code>KinematicCharacterSetup.SetupMotions</code> build it. Character State, Character Speed and Character Landed become Is On Ground, Object Speed and Landed; the Kinematic Character Command (launch, teleport, jump, unground) becomes playing motions. Characters made with the old components need to be set up again. Air jumps are not available yet.
-</li><li>
-Shapes, curves, volumes and shape layouts now come in their own package, Jungle Shapes. It installs with Octoputs and your existing scenes and prefabs keep working.
-</li><li>
-Key fields: the key picker and "make asset" buttons now use the same round buttons as other Jungle fields, and the Local / Asset switch shows when you hover the row.
-</li><li>
-The window that opens after an update now starts with a Patch notes banner above the plugin logo.
-</li><li>
-The window that opens after an update is more compact: the plugin logo and its changelog button share one row, so the news below shows whole, and news items can play short silent clips (click one to pause it).
+Inspector polish: quieter hover highlight, a thin brand line under component headers, and lists that stand alone no longer fold.
 </li></ul>
 <h4>Examples</h4>
 <ul><li>
-Collectible Card Game: the Bowl Bearer's topple is one Go And Return.
+New <strong>Canopy Hinges</strong> scene: a door, a crate lid, a lever and a valve wheel that unlocks a vault.
 </li><li>
-Moon Astronaut example: the size tags read <code>Small Size</code> and <code>Big Size</code>, and the Space Sim example's orbit key reads <code>Max Orbit</code>.
+Moon Astronaut: slots squash when items land, machines throw sparks while working, and products pop out with a bounce.
 </li><li>
-Every Octoputs and Jungle component in the examples now has a title and a short note saying what it does. Open Tools &amp; Help on any component to read it, and the title names the component in its header.
-</li><li>
-Moon Astronaut example: inventory and machine slots squash and spring back when an item lands in them. Every machine throws sparks outward while it works, building up over the work time; the Smelter's embers and smoke build up as it heats, and the Research Station pulls glowing motes into its scanner. Everything is set up with Octoputs motions and particle operations, and the values to tune are on each prefab's Balance object.
-</li><li>
-Moon Astronaut example: a finished Battery, bar or Research Paper pops out of its machine. It grows from nothing, hops to the output area along an arc and lands with a bounce before physics takes over. The astronaut is now a prefab (Prefabs/Astronaut).
-</li><li>
-Moon Astronaut example: the items a machine uses up now shrink away smoothly. They used to wobble, swell and vanish in a single frame, and the last item placed in the Smelter jumped to one and a half times its size first.
-</li><li>
-The showcase scenes use the hand cursor: an open hand, closed while you hold something.
-</li><li>
-In the showcases the glove sits on the grip of what you hold, at a steady size, and stays out of floors and walls.
-</li><li>
-Constrained Grabbables showcase: a new Limit Behaviours stop puts the four Limit Behaviours side by side.
-</li><li>
-Hands and Movers showcases: every stop explains how it is made and which value to change.
-</li><li>
-Particles showcase: the fireflies drift slowly after the hand and wander around it instead of flying across the hall.
-</li><li>
-Particles showcase: Coin Burst throws real gold coins that tumble into the pouch, not faint glints.
-</li><li>
-Transfer showcase, Filtering: two loops, a green teapot and a red object, run by claws with one shared colour filter. F swaps the colour, and the other loop starts at once.
-</li><li>
-Showcases: the obstacles, steps and loose blocks in the Modifiers, Transformations and Constraints stations are wooden blocks instead of plain white shapes, and the loose physics boxes are light wooden crates; the Delivery Drone is slate grey.
-</li><li>
-Octoputs Fundamentals has a plank floor and Physics Interactions has wooden walls and a soft green floor, instead of plain grey and white shapes.
-</li><li>
-Canopy Range example: the ferns, grass and bushes inside the walls lean away as you walk through them and rock back upright, with a thick bed of them just past the firing line. Thrown crates and canisters push them too. The values to tune are on Motions/Balance.
-</li><li>
-Canopy Hinges scene (Canopy Range folder): drag a plank door, a crate lid that lights up inside, a lever that lights two torches, and a valve wheel whose two turns fill a gauge and unlock the vault. Keys 0 to 4 move the camera between them.
+Showcases: a hand cursor and a glove that sits on what you hold, wooden props instead of plain shapes, and every stop explains how it is made.
 </li></ul>
 <h4>Fixed</h4>
 <ul><li>
-Octoputs: an Add motion that ended under a Take Over motion no longer loses its offset when the Take Over writes its last poses (a ball thrown in an arc snapped back up as it landed).
+Motions layered on one object (a bob with a spin, a throw that lands, a lean on a follow) no longer drift, snap back or speed up.
 </li><li>
-Transformer: an Add motion that ends while a Take Over motion moves the object keeps what it added (a thrown ball's arc no longer snaps back up when it lands), and an Add motion made by octoputs_motion counts its first frame.
+Characters no longer get launched by lifts, flung off moving ground, or creep after you let go of the keys, and walking no longer stutters at uneven frame rates.
 </li><li>
-octoputs_motion: a motion that is only steps=stay plus modifiers holds the object's spot inside its parent, so an offset modifier (Tilt By Velocity, Spring, Oscillator) no longer adds onto its own last result each frame (a 15 degree lean tipped over to 90).
+A snapping or limited constraint follows slow drags and eases into its limits as set.
 </li><li>
-Rotate modifier and motion blending: a spin layered with other motions kept turning only in World space. In the object's own axes (the default) an Add spin shrank to nothing within a few frames (its own pose was read back a hair off unit length and the error compounded), and a Take Over spin stalled while an Add or Override motion played on top (turns under 0.1 degree per frame, as at high frame rates or slow spins, were read as no change).
+Grabbing a handle, lever or dial no longer makes it jump; it is held at the spot you clicked.
 </li><li>
-octoputs_motion: <code>stay</code> next to <code>follow=</code>, <code>move=</code>, <code>at=</code> or <code>to=</code> in one step no longer adds the offset again every frame (a follow with <code>stay</code> flew off); a Take Over motion that keeps the object where it is (a spin in place) no longer feeds an Add motion's movement back into itself (a gem flying to the player on top of its spin shot away).
+Agents no longer get stuck or throw errors when a grab is cancelled or an object is taken while still landing.
 </li><li>
-octoputs_motion: an <strong>Add</strong> motion's eased steps start from fixed poses, so a bob added on top of a follow adds only its own offset instead of also replaying the follow's movement.
+Monitor and Sequencer show rigged models and motion markers in the right place.
 </li><li>
-octoputs_motion: <code>create=</code> no longer reuses and moves an existing object whose name only loosely matches the one asked for (<code>A</code> picking up Main Camera).
-</li><li>
-Transformer: an <strong>Add</strong> motion builds on its own pose, so a spin or nudge relative to the current pose no longer adds itself again each frame (a coin spinning on top of a bob spun many times too fast).
-</li><li>
-Transformer: while Override or Add motions blend on an object, its Take Over motion's pose becomes the base of the mix instead of being written first, so anything reading the object mid-frame sees the blended pose (a collected coin that should pop up read as still bobbing).
-</li><li>
-octoputs_motion: the scene no longer reads as unsaved right after the command saved it; copies of objects with a zone start keep that start.
-</li><li>
-A lift or rising platform no longer launches the character standing on it into the air: gravity treated the push from below as a jump.
-</li><li>
-octoputs_motion: a zone or near start set up in the same call that creates and places its object is now built where the object is, not at the scene origin.
-</li><li>
-Characters standing on moving or shaking ground (Ride Surface) are no longer flung off it: the carry no longer counts as their own walking or falling speed.
-</li><li>
-Teleporting a Kinematic Character (or anything moved by Walk, Gravity or another measured-velocity motion) by setting its position no longer launches it: a jump nothing asked for no longer counts as speed.
-</li><li>
-<strong>Set Image Fill</strong> works on a plain Image with no sprite: the Image is cut down to the amount instead of staying whole.
-</li><li>
-Inspector: a field's type pill (such as Children Of) no longer shrinks to nothing when the inspector is narrow. The field's name gives way first, and pills have a little more room around their text.
-</li><li>
-Monitor and Sequencer ghosts of rigged (skinned) models show the model instead of a box.
-</li><li>
-Sequencer: a Conditional Process whose step never ends now shows as open-ended when folded, the same as when unfolded (it showed as instant).
-</li><li>
-Sequencer: you can scrub through the striped room on the ruler where instant steps sit; steps that take time now start after that room instead of being drawn across it.
-</li><li>
-Data Storage: a Transform Set entry shows how many transforms it holds instead of an unreadable summary, and its saved transforms are listed by name, with Show all for long sets.
-</li><li>
-A Key field shown under its own label in an inspector or editor window ("Collector Tag") now shows that label instead of the field's name ("Key", "Element 0").
-</li><li>
-A command whose target object was deleted no longer logs an error every time it runs: it gives one warning, and a command with no target set stays quiet.
-</li><li>
-Line and Plane shapes whose points are copied when the game starts now keep those points, so a rail or path set from objects that later move stays where it was.
-</li><li>
-Monitor: the start, end and final destination markers of a motion that moves an object inside its parent (a pipeline with a Local position channel, such as a weapon recoil) were drawn near the middle of the scene. They now sit around the moved object.
-</li><li>
-Section tooltips show on the section's header bar only, not over every row inside it.
-</li><li>
-Tools buttons at the bottom of an inspector keep their full label: they wrap onto a new line, or stack, when the panel is narrow.
-</li><li>
-Attachable Object Status Event: it now stops listening to the object it watched when that object was picked from the run (Each Object, Context). It could stay subscribed and fire again later.
-</li><li>
-A motion whose end pose reads an object's orientation no longer floods the Console with errors when that object is not set yet; it reads as no rotation.
-</li><li>
-A character moved by <strong>Collide And Slide</strong> now stops when you let go of the keys. Gravity pressing it into the ground was turned into a slow creep along the ground that never ended.
-</li><li>
-<strong>Velocity Toward Direction</strong> and <strong>Accelerate In Direction</strong> keep a steady speed when the frame rate varies. The speed used to jump from frame to frame, which made walking and anything leaning with it stutter.
-</li><li>
-<strong>Tilt By Velocity</strong> eases at the same rate at any frame rate. Smoothing still means the same at 60 fps.
-</li><li>
-A piece held by a snapping constraint (Snap To Grid, Snap Point, Angle Snap) now follows a slow drag cell by cell instead of staying stuck in its cell.
-</li><li>
-A Constrainer now honours its constraints' Limit Behaviour: Slow Down, Elastic and Damped ease the object into the limit instead of stopping it dead like Hard Stop.
-</li><li>
-An agent whose grab was cancelled while the object was still leaving its point no longer throws an error when the object finally leaves.
-</li><li>
-An agent that takes an object from a point while it is still landing there no longer gets stuck mid-grab.
-</li><li>
-Grabbing a door handle, lever, dial or any object held on a track no longer makes it jump: the Drag Hand now holds it by the spot you clicked and slides it with the cursor at that depth. Turn off Hold Constrained Objects Where Grabbed in the Drag Hand's Settings to carry it like a free object again.
-</li><li>
-Anything that looks up a component on GameObject Held By Agent (such as the Drag Hand's Hand Anchor riding the held object) now follows each new object you pick up, instead of the first one ever held. The hand model stays on the grip while you drag.
+Many smaller inspector, Data Storage and Console-noise fixes.
 </li></ul>
 </section>
 <section class="release" id="v1.2.3">
