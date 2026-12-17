@@ -1,3 +1,20 @@
+/* Tropical leaf palettes shared by the gutter leaves and the liana dividers.
+ * deep/dark colour the shadow half of a leaf (stem -> tip), mid/light the lit half.
+ * w = how often a palette is picked. */
+window.JungleLeafColors = [
+  { w: 35, deep: "#1E5E16", dark: "#2F8020", mid: "#4FA932", light: "#8FD04E" },  // rich green
+  { w: 25, deep: "#2A6812", dark: "#3F8C1A", mid: "#63B42E", light: "#A6D958" },  // tropical
+  { w: 20, deep: "#1A5212", dark: "#2A701C", mid: "#43952C", light: "#7BBE48" },  // forest
+  { w: 20, deep: "#3F6A12", dark: "#58921C", mid: "#80B834", light: "#BAD962" }   // sunlit
+];
+window.JungleLeafColors.pick = function (r) {
+  var p = window.JungleLeafColors, t = 0, i;
+  for (i = 0; i < p.length; i++) t += p[i].w;
+  r *= t;
+  for (i = 0; i < p.length; i++) { r -= p[i].w; if (r < 0) return p[i]; }
+  return p[0];
+};
+
 /* Jungle foliage frame (side-oriented, layered, physical).
  *
  * Lianas hang alone at the top of the page; just below, big side leaves grow
@@ -37,11 +54,42 @@
   };
 
   // depth layers, back -> front. No opacity (full colour); depth = size + brightness + shadow.
+  // back layers also lose a little saturation like air between the leaves
   var LAYERS = [
-    { count: 6, sizeFrac: 0.70, bright: 0.80, z: 1 },
-    { count: 5, sizeFrac: 0.84, bright: 0.91, z: 2 },
-    { count: 4, sizeFrac: 0.97, bright: 1.00, z: 3 }
+    { count: 6, sizeFrac: 0.70, bright: 0.86, haze: " saturate(.9)", z: 1 },
+    { count: 5, sizeFrac: 0.84, bright: 0.94, haze: "", z: 2 },
+    { count: 4, sizeFrac: 0.97, bright: 1.00, haze: "", z: 3 }
   ];
+
+  // Each motif is recoloured per palette: the flat source colours become stem-to-tip
+  // gradients. Filled in by loadVariants(); until then (or if a fetch fails) the plain file is used.
+  var SRC_DARK = /#1A6E2C/gi, SRC_LIT = /#3F9A34|#B2D65C/gi;
+  var VARIANTS = {};
+  function recolour(svg, p, flip) {
+    var y1 = flip ? 0 : 1, y2 = flip ? 1 : 0;     // gradients run stem (y1) -> tip (y2)
+    var defs = '<defs>' +
+      '<linearGradient id="jd" x1="0" y1="' + y1 + '" x2="0" y2="' + y2 + '"><stop offset="0" stop-color="' + p.deep + '"/><stop offset="1" stop-color="' + p.dark + '"/></linearGradient>' +
+      '<linearGradient id="jl" x1="0" y1="' + y1 + '" x2="0" y2="' + y2 + '"><stop offset="0" stop-color="' + p.mid + '"/><stop offset="1" stop-color="' + p.light + '"/></linearGradient></defs>';
+    return svg.replace(/(<svg[^>]*>)/, "$1" + defs)
+              .replace(SRC_DARK, "url(#jd)").replace(SRC_LIT, "url(#jl)");
+  }
+  function loadVariants() {
+    var names = LEAVES.concat(["liana-thick"]);
+    return Promise.all(names.map(function (name) {
+      return fetch(new URL(name + ".svg", BASE).href).then(function (r) { return r.text(); }).then(function (svg) {
+        // lianas hang from the top, so their stem end is at the top of the file
+        VARIANTS[name] = window.JungleLeafColors.map(function (p) {
+          return URL.createObjectURL(new Blob([recolour(svg, p, name === "liana-thick")], { type: "image/svg+xml" }));
+        });
+      }).catch(function () {});
+    }));
+  }
+  function leafSrc(name) {
+    var v = VARIANTS[name];
+    if (!v) return new URL(name + ".svg", BASE).href;
+    var p = window.JungleLeafColors.pick(rnd());
+    return v[window.JungleLeafColors.indexOf(p)];
+  }
 
   // overridable per page via window.__JUNGLE_FOLIAGE__ (defaults tuned for the wide docs gutters)
   var MIN_GUTTER = CFG.minGutter != null ? CFG.minGutter : 120;  // px; thinner side is skipped
@@ -50,9 +98,9 @@
   var LEAF_SCALE = CFG.leafScale != null ? CFG.leafScale : 0.7;   // overall leaf size
   // torsion-spring constants (degrees, seconds)
   // brightness at the very bottom of the page, relative to the top (1 = no darkening)
-  var DEPTH_DARK = CFG.depthDark != null ? CFG.depthDark : 0.6;
+  var DEPTH_DARK = CFG.depthDark != null ? CFG.depthDark : 0.78;
   // brightness at the very top of the page: sunlit canopy
-  var TOP_LIT = CFG.topLit != null ? CFG.topLit : 1.25;
+  var TOP_LIT = CFG.topLit != null ? CFG.topLit : 1.08;
   var STIFF = 40, DAMP = 5, SCROLL_SWAY = 3.5, SCROLL_FREQ = 3.0, MOUSE_K = 200, MAX_SWING = 14;
   // while scrolling, leaves get an extra SCROLL_SWAY-deg oscillation at SCROLL_FREQ rad/s (~2s period)
 
@@ -100,10 +148,10 @@
     // soft, screen-space shadow (wrapper isn't rotated) + per-layer brightness for depth
     var s = o.reach;
     el.style.filter = "drop-shadow(" + (s * 0.05).toFixed(1) + "px " + (s * 0.06).toFixed(1) +
-      "px " + (s * 0.03).toFixed(1) + "px rgba(5,12,0,.6)) brightness(" + (o.bright * o.depth).toFixed(3) + ")";
+      "px " + (s * 0.03).toFixed(1) + "px rgba(2,14,6,.6)) brightness(" + (o.bright * o.depth).toFixed(3) + ")" + (o.haze || "");
 
     var img = document.createElement("img");
-    img.src = new URL(o.name + ".svg", BASE).href;
+    img.src = leafSrc(o.name);
     img.alt = ""; img.draggable = false;
     img.style.transformOrigin = o.pivot;       // stem (leaves: bottom; lianas: top)
     img.style.transform = "rotate(" + o.baseAngle + "deg)";  // correct orientation before first frame
@@ -163,7 +211,7 @@
         addItem({
           name: name, kind: kind, pivot: kind === "liana" ? "50% 0%" : "50% 100%",
           anchorX: anchorX, anchorY: anchorY, reach: reach,
-          baseAngle: (kind === "liana" ? 0 : orient) + dev, bright: layer.bright, z: layer.z,
+          baseAngle: (kind === "liana" ? 0 : orient) + dev, bright: layer.bright, haze: layer.haze, z: layer.z,
           depth: TOP_LIT + (DEPTH_DARK - TOP_LIT) * Math.pow(Math.min(1, Math.max(0, anchorY / docH)), 1.5)
         });
       }
@@ -203,7 +251,7 @@
           var gl = LAYERS[Math.floor(rnd() * LAYERS.length) % LAYERS.length];
           addItem({ name: pick(LEAVES), kind: "leaf", pivot: "50% 100%",
                     anchorX: edge + (isLeft ? off : -off), anchorY: docH + rr(0, 25), reach: reachG,
-                    baseAngle: isLeft ? lean : -lean, bright: gl.bright, z: gl.z, depth: DEPTH_DARK + 0.1 });
+                    baseAngle: isLeft ? lean : -lean, bright: gl.bright, haze: gl.haze, z: gl.z, depth: DEPTH_DARK + 0.1 });
         }
       }
 
@@ -282,7 +330,8 @@
   }).observe(document.body);
   document.addEventListener("visibilitychange", function () { document.hidden ? stop() : start(); });
 
-  function init() {
+  function init() { loadVariants().then(ready); }
+  function ready() {
     build();
     if (REDUCE) { for (var i = 0; i < items.length; i++) items[i].img.style.transform = "rotate(" + items[i].base + "deg)"; return; }
     start();
@@ -291,36 +340,95 @@
   else document.addEventListener("DOMContentLoaded", init);
 })();
 
-/* Liana dividers: fills every .liana-sep with 2-3 bare woody vines on their own random
- * paths (smooth curves through random points, not a repeating wave): flat bark-brown
- * with a lit upper band, gently swelling and thinning along its length.
- * Redrawn when the width changes. */
+/* Liana dividers: fills every .liana-sep with 2-3 woody vines on their own random
+ * paths (smooth curves through random points, not a repeating wave). Each vine is
+ * bark-brown with a lit top band, a shaded underside and bark grooves; the main one has
+ * a thin stem twisting around it, and the vines carry two-tone leaves (same palettes as
+ * the gutter leaves) and a few curled tendrils. Redrawn when the width changes. */
 (function () {
   "use strict";
   var NS = "http://www.w3.org/2000/svg";
   var STRANDS = [
-    { w: 9, base: "#3b3220", lit: "#6e6040", ring: "#261f12" },
-    { w: 6, base: "#352d1d", lit: "#5f5437", ring: "#231c10" },
-    { w: 4, base: "#2f2819", lit: "#544a31", ring: null }
+    { w: 11, base: "#4a3923", lit: "#7d6644", shade: "#2b2013", leafGap: [40, 85], leafSize: [18, 34], twist: true },
+    { w: 7, base: "#43341f", lit: "#6e5a3a", shade: "#271d11", leafGap: [70, 140], leafSize: [14, 26] },
+    { w: 4.5, base: "#3b2e1c", lit: "#5f4e33", shade: "#231a10", leafGap: [130, 220], leafSize: [11, 18] }
   ];
+  var PAL = window.JungleLeafColors || [{ deep: "#0C4A26", dark: "#17693A", mid: "#2C8C44", light: "#68B54E" }];
   function rr(a, b) { return a + (b - a) * Math.random(); }
+  function palette() { return PAL.pick ? PAL.pick(Math.random()) : PAL[0]; }
+  function f1(v) { return v.toFixed(1); }
 
-  // smooth curve through points (Catmull-Rom converted to cubic Beziers)
-  function curve(p) {
-    var d = "M" + p[0][0].toFixed(1) + "," + p[0][1].toFixed(1);
-    for (var i = 0; i < p.length - 1; i++) {
-      var a = p[i - 1] || p[i], b = p[i], c = p[i + 1], e = p[i + 2] || c;
-      d += " C" + (b[0] + (c[0] - a[0]) / 6).toFixed(1) + "," + (b[1] + (c[1] - a[1]) / 6).toFixed(1) +
-           " " + (c[0] - (e[0] - b[0]) / 6).toFixed(1) + "," + (c[1] - (e[1] - b[1]) / 6).toFixed(1) +
-           " " + c[0].toFixed(1) + "," + c[1].toFixed(1);
-    }
-    return d;
-  }
   function el(tag, attrs, parent) {
     var n = document.createElementNS(NS, tag);
     for (var k in attrs) n.setAttribute(k, attrs[k]);
     if (parent) parent.appendChild(n);
     return n;
+  }
+
+  // random path across the box, then sampled into centre points with normals and
+  // a thickness that swells and thins gently along the length (two long, slow waves)
+  function centreLine(st, W, H) {
+    var pts = [], x = -rr(20, 120), y = rr(H * 0.3, H * 0.65);
+    // never straight: every step rises or falls by at least 20px, mostly alternating
+    var lo = H * 0.3, hi = H * 0.7, dir = Math.random() < 0.5 ? -1 : 1;
+    while (x < W + 120) {
+      pts.push([x, y]);
+      x += rr(130, 260);
+      if (Math.random() < 0.75) dir = -dir;
+      var ny = y + dir * rr(20, 50);
+      if (ny < lo || ny > hi) { dir = -dir; ny = y + dir * rr(20, 50); }
+      y = Math.min(hi, Math.max(lo, ny));
+    }
+    pts.push([x, y]);
+    var c = [], u = 0, px = null, py = null, p1 = rr(0, 6.3), p2 = rr(0, 6.3);
+    for (var i = 0; i < pts.length - 1; i++) {
+      // Catmull-Rom -> cubic Bezier segment, evaluated directly
+      var A = pts[i - 1] || pts[i], B = pts[i], C = pts[i + 1], D = pts[i + 2] || C;
+      var x0 = B[0], y0 = B[1], x3 = C[0], y3 = C[1];
+      var x1 = B[0] + (C[0] - A[0]) / 6, y1 = B[1] + (C[1] - A[1]) / 6;
+      var x2 = C[0] - (D[0] - B[0]) / 6, y2 = C[1] - (D[1] - B[1]) / 6;
+      var steps = Math.max(8, Math.round((x3 - x0) / 4));
+      for (var j = (i ? 1 : 0); j <= steps; j++) {
+        var t = j / steps, v = 1 - t;
+        var qx = v * v * v * x0 + 3 * v * v * t * x1 + 3 * v * t * t * x2 + t * t * t * x3;
+        var qy = v * v * v * y0 + 3 * v * v * t * y1 + 3 * v * t * t * y2 + t * t * t * y3;
+        var tx = 3 * v * v * (x1 - x0) + 6 * v * t * (x2 - x1) + 3 * t * t * (x3 - x2);
+        var ty = 3 * v * v * (y1 - y0) + 6 * v * t * (y2 - y1) + 3 * t * t * (y3 - y2);
+        var tl = Math.sqrt(tx * tx + ty * ty) || 1;
+        if (px !== null) u += Math.sqrt((qx - px) * (qx - px) + (qy - py) * (qy - py));
+        px = qx; py = qy;
+        var wv = st.w * (1 + 0.22 * Math.sin(u / 90 + p1) + 0.1 * Math.sin(u / 37 + p2));
+        // t = unit tangent, n = unit normal pointing up
+        c.push({ x: qx, y: qy, tx: tx / tl, ty: ty / tl, nx: ty / tl, ny: -tx / tl, w: Math.max(st.w * 0.45, wv), u: u });
+      }
+    }
+    return c;
+  }
+
+  // closed shape between two offsets of the centre line (k = -0.5 upper edge .. 0.5 lower edge)
+  function band(c, k0, k1) {
+    var top = [], bot = [];
+    for (var i = 0; i < c.length; i++) {
+      var o = c[i];
+      top.push(f1(o.x - o.nx * o.w * k0) + "," + f1(o.y - o.ny * o.w * k0));
+      bot.push(f1(o.x - o.nx * o.w * k1) + "," + f1(o.y - o.ny * o.w * k1));
+    }
+    return "M" + top.join(" L") + " L" + bot.reverse().join(" L") + " Z";
+  }
+
+  // two-tone leaf pointing up from (0,0): shadow half on the left, lit half on the right
+  function leaf(g, x, y, angle, L, p) {
+    var t = el("g", { transform: "translate(" + f1(x) + "," + f1(y) + ") rotate(" + angle.toFixed(1) + ")" }, g);
+    var wd = L * rr(0.4, 0.5);
+    // heart-shaped half: lobe just below the stalk, widest low down, tapering to a drip tip
+    function half(k) {
+      return "M0,0 C" + f1(k * wd * 0.5) + "," + f1(L * 0.16) + " " + f1(k * wd * 1.12) + "," + f1(-L * 0.12) + " " + f1(k * wd * 0.9) + "," + f1(-L * 0.42) +
+        " C" + f1(k * wd * 0.7) + "," + f1(-L * 0.7) + " " + f1(k * wd * 0.16) + "," + f1(-L * 0.84) + " 0," + f1(-L) + " Z";
+    }
+    el("path", { d: half(-1), fill: p.dark }, t);
+    el("path", { d: half(1), fill: p.mid }, t);
+    el("path", { d: "M0,0 Q" + f1(wd * 0.08) + "," + f1(-L * 0.5) + " 0," + f1(-L * 0.93), stroke: p.light, "stroke-width": f1(Math.max(0.8, L * 0.05)),
+      fill: "none", opacity: ".55", "stroke-linecap": "round" }, t);
   }
 
   function draw(box) {
@@ -330,56 +438,76 @@
     var svg = el("svg", { viewBox: "0 0 " + W + " " + H, preserveAspectRatio: "none" }, box);
     var n = 2 + (Math.random() < 0.6 ? 1 : 0);
     STRANDS.slice(0, n).reverse().forEach(function (st) {      // thin strands behind
-      var pts = [], x = -rr(20, 120), y = rr(H * 0.25, H * 0.7);
-      // never straight: every step rises or falls by at least 22px, mostly alternating
-      var lo = H * 0.18, hi = H * 0.82, dir = Math.random() < 0.5 ? -1 : 1;
-      while (x < W + 120) {
-        pts.push([x, y]);
-        x += rr(130, 260);
-        if (Math.random() < 0.75) dir = -dir;
-        var ny = y + dir * rr(22, 55);
-        if (ny < lo || ny > hi) { dir = -dir; ny = y + dir * rr(22, 55); }
-        y = Math.min(hi, Math.max(lo, ny));
+      var c = centreLine(st, W, H);
+      var back = el("g", {}, svg), body = el("g", {}, svg), front = el("g", {}, svg);
+
+      el("path", { d: band(c, -0.5, 0.5), fill: st.base }, body);
+      el("path", { d: band(c, 0.15, 0.5), fill: st.shade, opacity: ".8" }, body);
+      el("path", { d: band(c, -0.5, -0.22), fill: st.lit, opacity: ".75" }, body);
+
+      // bark grooves: short slanted dark strokes across the vine
+      var grooves = "", next = rr(6, 16);
+      for (var i = 0; i < c.length; i++) {
+        if (c[i].u < next) continue;
+        next = c[i].u + rr(9, 22);
+        var o = c[i], k = o.w * rr(0.25, 0.45), sl = o.w * 0.35;
+        grooves += "M" + f1(o.x + o.nx * k - o.tx * sl) + "," + f1(o.y + o.ny * k - o.ty * sl) +
+                   " L" + f1(o.x - o.nx * k + o.tx * sl) + "," + f1(o.y - o.ny * k + o.ty * sl);
       }
-      pts.push([x, y]);
-      var g = el("g", {}, svg);
-      // sample the centre line, then build the vine as a filled shape whose thickness
-      // swells and thins gently along its length (two long, slow waves)
-      var c = [], u = 0, px = null, py = null;
-      var f1 = rr(0, 6.3), f2 = rr(0, 6.3);
-      for (var i = 0; i < pts.length - 1; i++) {
-        // same Catmull-Rom -> cubic Bezier segment as curve(), evaluated directly
-        var A = pts[i - 1] || pts[i], B = pts[i], C = pts[i + 1], D = pts[i + 2] || C;
-        var x0 = B[0], y0 = B[1], x3 = C[0], y3 = C[1];
-        var x1 = B[0] + (C[0] - A[0]) / 6, y1 = B[1] + (C[1] - A[1]) / 6;
-        var x2 = C[0] - (D[0] - B[0]) / 6, y2 = C[1] - (D[1] - B[1]) / 6;
-        var steps = Math.max(8, Math.round((x3 - x0) / 4));
-        for (var j = (i ? 1 : 0); j <= steps; j++) {
-          var t = j / steps, v = 1 - t;
-          var qx = v * v * v * x0 + 3 * v * v * t * x1 + 3 * v * t * t * x2 + t * t * t * x3;
-          var qy = v * v * v * y0 + 3 * v * v * t * y1 + 3 * v * t * t * y2 + t * t * t * y3;
-          var tx = 3 * v * v * (x1 - x0) + 6 * v * t * (x2 - x1) + 3 * t * t * (x3 - x2);
-          var ty = 3 * v * v * (y1 - y0) + 6 * v * t * (y2 - y1) + 3 * t * t * (y3 - y2);
-          var tl = Math.sqrt(tx * tx + ty * ty) || 1;
-          if (px !== null) u += Math.sqrt((qx - px) * (qx - px) + (qy - py) * (qy - py));
-          px = qx; py = qy;
-          var wv = st.w * (1 + 0.22 * Math.sin(u / 90 + f1) + 0.1 * Math.sin(u / 37 + f2));
-          c.push({ x: qx, y: qy, nx: ty / tl, ny: -tx / tl, w: Math.max(st.w * 0.45, wv) });   // n points up
+      el("path", { d: grooves, stroke: st.shade, "stroke-width": f1(Math.max(1, st.w * 0.14)), "stroke-linecap": "round", opacity: ".7" }, body);
+
+      // thin stem twisting around the main vine: in front where the wrap faces us, behind elsewhere
+      if (st.twist) {
+        var pf = "", pb = "", phase = rr(0, 6.3), wasFront = null;
+        for (var j = 0; j < c.length; j++) {
+          var q = c[j], a = q.u / 34 + phase, off = q.w * 0.7 * Math.sin(a), isFront = Math.cos(a) > 0;
+          var pt = f1(q.x + q.nx * off) + "," + f1(q.y + q.ny * off);
+          if (isFront !== wasFront) { if (isFront) pf += " M" + pt; else pb += " M" + pt; wasFront = isFront; }
+          else if (isFront) pf += " L" + pt; else pb += " L" + pt;
+        }
+        var tw = { fill: "none", "stroke-width": "2.6", "stroke-linecap": "round" };
+        tw.d = pb; tw.stroke = "#2e2416"; el("path", tw, back);
+        tw.d = pf; tw.stroke = "#7a6742"; el("path", tw, front);
+      }
+
+      // leaves: alternate sides, tips lean along the vine and droop a little under their weight
+      var at = rr(10, st.leafGap[1]), side = Math.random() < 0.5 ? 1 : -1;
+      for (var m = 0; m < c.length; m++) {
+        if (c[m].u < at) continue;
+        at = c[m].u + rr(st.leafGap[0], st.leafGap[1]);
+        side = Math.random() < 0.8 ? -side : side;
+        var e = c[m], cluster = Math.random() < 0.35 ? 2 : 1;
+        for (var s = 0; s < cluster; s++) {
+          var lean = rr(-0.3, 0.9) * (Math.random() < 0.5 ? 1 : -1);
+          var dx = e.nx * side + e.tx * lean, dy = e.ny * side + e.ty * lean + 0.45;
+          var ang = Math.atan2(dx, -dy) * 180 / Math.PI;
+          var L = rr(st.leafSize[0], st.leafSize[1]) * (s ? 0.7 : 1);
+          var base = e.w * 0.35;
+          // a short leaf stalk from the vine edge
+          var sx = e.x + e.nx * side * base, sy = e.y + e.ny * side * base;
+          var stalk = rr(3, 7), len = Math.sqrt(dx * dx + dy * dy) || 1;
+          var lx = sx + dx / len * stalk, ly = sy + dy / len * stalk;
+          var layer = Math.random() < 0.3 ? back : front;
+          el("path", { d: "M" + f1(sx) + "," + f1(sy) + " L" + f1(lx) + "," + f1(ly), stroke: "#3d5a22", "stroke-width": "1.4", "stroke-linecap": "round" }, layer);
+          leaf(layer, lx, ly, ang + (s ? rr(-35, 35) : 0), L, palette());
         }
       }
-      // closed shape between two offsets of the centre line (k = -0.5 upper edge .. 0.5 lower edge)
-      function band(k0, k1) {
-        var top = [], bot = [];
-        for (var i = 0; i < c.length; i++) {
-          var o = c[i];
-          top.push((o.x + o.nx * o.w * -k0).toFixed(1) + "," + (o.y + o.ny * o.w * -k0).toFixed(1));
-          bot.push((o.x + o.nx * o.w * -k1).toFixed(1) + "," + (o.y + o.ny * o.w * -k1).toFixed(1));
+
+      // a few tendrils curling off the vine
+      var tAt = rr(60, 220);
+      for (var r = 0; r < c.length; r++) {
+        if (c[r].u < tAt) continue;
+        tAt = c[r].u + rr(160, 320);
+        var b = c[r], sd = Math.random() < 0.5 ? 1 : -1, cw = Math.random() < 0.5 ? 1 : -1;
+        var x = b.x + b.nx * sd * b.w * 0.4, y = b.y + b.ny * sd * b.w * 0.4;
+        var hd = Math.atan2(b.ny * sd, b.nx * sd), rad = rr(7, 12), d = "M" + f1(x) + "," + f1(y);
+        for (var k2 = 0; k2 < 26; k2++) {
+          hd += cw * 0.32; rad *= 0.93;
+          x += Math.cos(hd) * rad * 0.35; y += Math.sin(hd) * rad * 0.35;
+          d += " L" + f1(x) + "," + f1(y);
         }
-        return "M" + top.join(" L") + " L" + bot.reverse().join(" L") + " Z";
+        el("path", { d: d, stroke: "#5f7a34", "stroke-width": "1.3", fill: "none", "stroke-linecap": "round", opacity: ".9" }, front);
       }
-      // flat paper-cut look like the leaves: one body colour and one lit band on top
-      el("path", { d: band(-0.5, 0.5), fill: st.base }, g);
-      el("path", { d: band(-0.5, -0.2), fill: st.lit, opacity: ".7" }, g);
     });
     box.dataset.w = W;
   }

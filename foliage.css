@@ -8,6 +8,16 @@
                 so the shadow direction stays consistent across all leaves)
      .jf-item img   the leaf, rotated around its stem by the animation loop */
 
+/* Page ground: deep warm forest green, with faint pools of
+   green light in the gutters behind the leaves. Beats each page's flat --bg. */
+html body {
+  background:
+    radial-gradient(ellipse 45% 30% at 0% 35%, rgba(110,180,50,.12), transparent 70%),
+    radial-gradient(ellipse 45% 30% at 100% 65%, rgba(110,180,50,.10), transparent 70%),
+    radial-gradient(ellipse 60% 25% at 50% 100%, rgba(90,160,40,.12), transparent 70%),
+    linear-gradient(180deg, #1b3a1d 0%, #19371c 45%, #16321a 100%);
+}
+
 #jungle-foliage {
   position: absolute;
   top: 0;
