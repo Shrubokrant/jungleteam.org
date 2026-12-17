@@ -435,26 +435,23 @@
             color: var(--text-muted);
             font-style: italic;
         }
-        .module-grid {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 0.55rem;
+        /* Smart value showcase: one Inspector field cycling through its sources */
+        .sv-demo { position: relative; min-height: 250px; }
+        .sv-state { position: absolute; inset: 0 0 auto 0; margin: 0; opacity: 0;
+            animation: sv-cycle 16s infinite; }
+        .sv-state:nth-child(2) { animation-delay: 4s; }
+        .sv-state:nth-child(3) { animation-delay: 8s; }
+        .sv-state:nth-child(4) { animation-delay: 12s; }
+        .sv-state .um-win { max-width: 400px; text-align: left; zoom: 1.3; }
+        .sv-state figcaption { margin-top: 0.7rem; color: var(--text-secondary); font-size: 0.9rem; }
+        @keyframes sv-cycle {
+            0% { opacity: 0; transform: translateY(6px); }
+            4%, 23% { opacity: 1; transform: none; }
+            27%, 100% { opacity: 0; transform: translateY(-6px); }
         }
-        .module-chip {
-            padding: 0.5rem 0.7rem;
-            background: rgba(52,149,5,0.1);
-            border: 1px solid rgba(52,149,5,0.28);
-            border-radius: 8px;
-            font-size: 0.78rem;
-            color: var(--accent);
-            font-family: 'Lato', sans-serif;
-            font-weight: 500;
-            text-align: center;
-            transition: background 0.15s, border-color 0.15s;
-        }
-        .module-chip:hover {
-            background: rgba(52,149,5,0.2);
-            border-color: var(--accent-dim);
+        @media (prefers-reduced-motion: reduce) {
+            .sv-demo { min-height: 0; display: grid; gap: 1rem; }
+            .sv-state { position: static; opacity: 1; animation: none; }
         }
 
         /* ── How It Works ───────────────────────────────── */
@@ -539,10 +536,10 @@
             .hero h1 { font-size: 2.2rem; }
             section { padding: 3rem 1.5rem; }
             .framework-inner { padding: 3rem 1.5rem; }
-            .module-grid { grid-template-columns: repeat(2, 1fr); }
             .card-features { grid-template-columns: 1fr; }
         }
     </style>
+    <link rel="stylesheet" href="/editor-mock.css?v=20261217">
 </head>
 <body>
 
@@ -697,19 +694,61 @@
             <p>Values, events, conditions, processes, actions: all the building blocks necessary for making games are available, only if you want them. Full source, (close to) zero runtime allocation.</p>
         </div>
         <div>
-            <div class="module-grid">
-                <span class="module-chip">core</span>
-                <span class="module-chip">math</span>
-                <span class="module-chip">objects</span>
-                <span class="module-chip">spatial</span>
-                <span class="module-chip">physics</span>
-                <span class="module-chip">graphics</span>
-                <span class="module-chip">animation</span>
-                <span class="module-chip">audio</span>
-                <span class="module-chip">events</span>
-                <span class="module-chip">data</span>
-                <span class="module-chip">state</span>
-                <span class="module-chip">2d</span>
+            <div class="sv-demo" role="img" aria-label="One Speed field in the Unity Inspector switching between a plain number, a shared asset, a random range and a distance to the player.">
+                <figure class="sv-state">
+                    <div class="um-win">
+                        <div class="um-comp"><div class="um-comp-h"><span class="um-ic cs"></span>Enemy Mover</div>
+                        <div class="um-comp-b">
+                            <div class="um-f"><span class="um-l">Target</span><span class="um-v"><span class="um-of"><span class="um-ic go"></span>Player</span></span></div>
+                            <div class="um-f"><span class="um-l">Speed</span><span class="um-v"><span class="um-in num">5</span><span class="um-rbtn um-push">&#9678;</span></span></div>
+                        </div></div>
+                    </div>
+                    <figcaption>A plain number, like any field. Zero overhead.</figcaption>
+                </figure>
+                <figure class="sv-state">
+                    <div class="um-win">
+                        <div class="um-comp"><div class="um-comp-h"><span class="um-ic cs"></span>Enemy Mover</div>
+                        <div class="um-comp-b">
+                            <div class="um-f"><span class="um-l">Target</span><span class="um-v"><span class="um-of"><span class="um-ic go"></span>Player</span></span></div>
+                            <div class="um-tsf open"><div class="um-f"><span class="um-l"><span class="um-arrow open"></span>Speed</span><span class="um-v"><span class="um-pill">Float Value From Asset</span><span class="um-rbtn um-push">&#9678;</span></span></div>
+                            <div class="um-tsf-b">
+                                <div class="um-f"><span class="um-l">Read</span><span class="um-v"><span class="um-dd">Every frame</span></span></div>
+                                <div class="um-f"><span class="um-l">Value Asset</span><span class="um-v"><span class="um-of"><span class="um-ic asset"></span>EnemySpeed</span></span></div>
+                            </div></div>
+                        </div></div>
+                    </div>
+                    <figcaption>Every enemy shares one speed from an asset.</figcaption>
+                </figure>
+                <figure class="sv-state">
+                    <div class="um-win">
+                        <div class="um-comp"><div class="um-comp-h"><span class="um-ic cs"></span>Enemy Mover</div>
+                        <div class="um-comp-b">
+                            <div class="um-f"><span class="um-l">Target</span><span class="um-v"><span class="um-of"><span class="um-ic go"></span>Player</span></span></div>
+                            <div class="um-tsf open"><div class="um-f"><span class="um-l"><span class="um-arrow open"></span>Speed</span><span class="um-v"><span class="um-pill">Random Float</span><span class="um-rbtn um-push">&#9678;</span></span></div>
+                            <div class="um-tsf-b">
+                                <div class="um-f"><span class="um-l">Read</span><span class="um-v"><span class="um-dd">Once</span></span></div>
+                                <div class="um-f"><span class="um-l">Min</span><span class="um-v"><span class="um-in num">3</span></span></div>
+                                <div class="um-f"><span class="um-l">Max</span><span class="um-v"><span class="um-in num">8</span></span></div>
+                            </div></div>
+                        </div></div>
+                    </div>
+                    <figcaption>Each enemy rolls its own speed once.</figcaption>
+                </figure>
+                <figure class="sv-state">
+                    <div class="um-win">
+                        <div class="um-comp"><div class="um-comp-h"><span class="um-ic cs"></span>Enemy Mover</div>
+                        <div class="um-comp-b">
+                            <div class="um-f"><span class="um-l">Target</span><span class="um-v"><span class="um-of"><span class="um-ic go"></span>Player</span></span></div>
+                            <div class="um-tsf open"><div class="um-f"><span class="um-l"><span class="um-arrow open"></span>Speed</span><span class="um-v"><span class="um-pill">Distance</span><span class="um-rbtn um-push">&#9678;</span></span></div>
+                            <div class="um-tsf-b">
+                                <div class="um-f"><span class="um-l">Read</span><span class="um-v"><span class="um-dd">Every frame</span></span></div>
+                                <div class="um-f"><span class="um-l">A</span><span class="um-v"><span class="um-of"><span class="um-ic go"></span>Self</span></span></div>
+                                <div class="um-f"><span class="um-l">B</span><span class="um-v"><span class="um-of"><span class="um-ic go"></span>Player</span></span></div>
+                            </div></div>
+                        </div></div>
+                    </div>
+                    <figcaption>Faster the further it is from the player. No code.</figcaption>
+                </figure>
             </div>
         </div>
     </div>
