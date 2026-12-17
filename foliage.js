@@ -2,10 +2,10 @@
  * deep/dark colour the shadow half of a leaf (stem -> tip), mid/light the lit half.
  * w = how often a palette is picked. */
 window.JungleLeafColors = [
-  { w: 35, deep: "#0C4A26", dark: "#17693A", mid: "#2C8C44", light: "#68B54E" },  // emerald
-  { w: 25, deep: "#0A403B", dark: "#125F52", mid: "#25876A", light: "#6DBA8A" },  // jade
-  { w: 25, deep: "#0A3A20", dark: "#135630", mid: "#21723B", light: "#4C9B4A" },  // forest
-  { w: 15, deep: "#22500F", dark: "#376F18", mid: "#5A962A", light: "#94BC54" }   // sunlit
+  { w: 35, deep: "#1E5E16", dark: "#2F8020", mid: "#4FA932", light: "#8FD04E" },  // rich green
+  { w: 25, deep: "#2A6812", dark: "#3F8C1A", mid: "#63B42E", light: "#A6D958" },  // tropical
+  { w: 20, deep: "#1A5212", dark: "#2A701C", mid: "#43952C", light: "#7BBE48" },  // forest
+  { w: 20, deep: "#3F6A12", dark: "#58921C", mid: "#80B834", light: "#BAD962" }   // sunlit
 ];
 window.JungleLeafColors.pick = function (r) {
   var p = window.JungleLeafColors, t = 0, i;
@@ -54,10 +54,10 @@ window.JungleLeafColors.pick = function (r) {
   };
 
   // depth layers, back -> front. No opacity (full colour); depth = size + brightness + shadow.
-  // back layers also lose a little saturation and lean teal, like air between the leaves
+  // back layers also lose a little saturation like air between the leaves
   var LAYERS = [
-    { count: 6, sizeFrac: 0.70, bright: 0.78, haze: " saturate(.82) hue-rotate(10deg)", z: 1 },
-    { count: 5, sizeFrac: 0.84, bright: 0.90, haze: " saturate(.92) hue-rotate(5deg)", z: 2 },
+    { count: 6, sizeFrac: 0.70, bright: 0.86, haze: " saturate(.9)", z: 1 },
+    { count: 5, sizeFrac: 0.84, bright: 0.94, haze: "", z: 2 },
     { count: 4, sizeFrac: 0.97, bright: 1.00, haze: "", z: 3 }
   ];
 
@@ -98,9 +98,9 @@ window.JungleLeafColors.pick = function (r) {
   var LEAF_SCALE = CFG.leafScale != null ? CFG.leafScale : 0.7;   // overall leaf size
   // torsion-spring constants (degrees, seconds)
   // brightness at the very bottom of the page, relative to the top (1 = no darkening)
-  var DEPTH_DARK = CFG.depthDark != null ? CFG.depthDark : 0.6;
+  var DEPTH_DARK = CFG.depthDark != null ? CFG.depthDark : 0.78;
   // brightness at the very top of the page: sunlit canopy
-  var TOP_LIT = CFG.topLit != null ? CFG.topLit : 1.15;
+  var TOP_LIT = CFG.topLit != null ? CFG.topLit : 1.08;
   var STIFF = 40, DAMP = 5, SCROLL_SWAY = 3.5, SCROLL_FREQ = 3.0, MOUSE_K = 200, MAX_SWING = 14;
   // while scrolling, leaves get an extra SCROLL_SWAY-deg oscillation at SCROLL_FREQ rad/s (~2s period)
 
