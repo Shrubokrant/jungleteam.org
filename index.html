@@ -322,13 +322,6 @@
             border: none;
             border-radius: 0;
         }
-        .card-image video {
-            position: absolute;
-            inset: 0;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-        }
         .plugin-card.featured .card-image { min-height: 280px; }
 
         .card-body { padding: 1.5rem; flex: 1; display: flex; flex-direction: column; }
@@ -353,22 +346,6 @@
         .tag.editor { background: rgba(48,184,220,0.1); color: #30B8DC; border: 1px solid rgba(48,184,220,0.2); }
         .tag.soon { background: rgba(171,250,68,0.08); color: #ABFA44; border: 1px solid rgba(171,250,68,0.2); }
         .tag.live { background: rgba(102,203,52,0.12); color: var(--accent); border: 1px solid rgba(102,203,52,0.3); font-weight: 700; }
-        /* Holiday sale: the labels show only while .plugin-grid also has the class holiday-sale. */
-        .sale-label { display: none; }
-        .holiday-sale .sale-label {
-            display: block;
-            position: absolute;
-            top: 0.8rem;
-            left: 0.8rem;
-            max-width: calc(100% - 1.6rem);
-            z-index: 1;
-            padding: 0.3rem 0.8rem;
-            border-radius: 20px;
-            background: #FFB54A;
-            color: #19371c;
-            font-size: 0.82rem;
-            font-weight: 700;
-        }
         .card-desc {
             color: var(--text-secondary);
             font-size: 0.9rem;
@@ -547,7 +524,6 @@
             .plugin-grid { grid-template-columns: 1fr; }
             .plugin-card.featured { grid-column: span 1; }
             .plugin-card.featured .card-inner { grid-template-columns: 1fr; }
-            .holiday-sale .featured .card-image img { padding-top: 3.4rem; }
             .framework-inner { grid-template-columns: 1fr; gap: 2rem; }
             .steps { grid-template-columns: 1fr; }
             .hero-vine { display: none; }
@@ -598,26 +574,13 @@
     <h2>The Animals Team!</h2>
     <p class="subtitle">Every plugin is an animal in the game dev jungle, all with a different purpose.</p>
 
-    <!-- The script right below adds the class holiday-sale until data-sale-end, which shows both sale labels. -->
-    <div class="plugin-grid" data-sale-end="2027-01-13T16:00:00Z">
-        <script>
-            {
-                const grid = document.currentScript.parentElement;
-                const left = Date.parse(grid.dataset.saleEnd) - Date.now();
-                if (left > 0) {
-                    grid.classList.add('holiday-sale');
-                    // For a page left open; setTimeout cannot wait longer than about 24 days.
-                    if (left < 2 ** 31) setTimeout(() => grid.classList.remove('holiday-sale'), left);
-                }
-            }
-        </script>
+    <div class="plugin-grid">
 
         <!-- Grabbit 2 (featured) -->
         <div class="plugin-card featured">
             <div class="card-inner">
                 <div class="card-image">
                     <img src="/img/grabbit-logo.webp" alt="Grabbit 2 &mdash; Editor Physics Transforms" loading="lazy">
-                    <span class="sale-label">50% off during the holiday sale</span>
                 </div>
                 <div class="card-body">
                     <div class="card-header">
@@ -646,8 +609,7 @@
         <div class="plugin-card featured">
             <div class="card-inner">
                 <div class="card-image">
-                    <video id="octoputs-trailer" muted loop playsinline preload="none" width="960" height="540" poster="/img/octoputs-canopy-trailer.jpg" aria-label="Canopy Range, a first-person shooter example made with Octoputs"><source src="/img/octoputs-canopy-trailer.mp4" type="video/mp4"></video>
-                    <span class="sale-label">50% off for Grabbit users during the holiday sale</span>
+                    <img src="/img/octoputs-card.webp" alt="Octoputs octopus with drag, attach and transform icons" loading="lazy">
                 </div>
                 <div class="card-body">
                     <div class="card-header">
@@ -816,14 +778,6 @@
     </div>
 </footer>
 
-<script>
-    // Plays the trailer loop only while it is on screen; with reduced motion the poster stays.
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        new IntersectionObserver(([e]) => {
-            if (e.isIntersecting) e.target.play().catch(() => {}); else e.target.pause();
-        }, { threshold: 0.25 }).observe(document.getElementById('octoputs-trailer'));
-    }
-</script>
 <script>window.__JUNGLE_FOLIAGE__ = { contentMaxWidth: 1140, minGutter: 60, edgePush: 40, leafScale: 1.0 };</script>
 <script src="/foliage.js?v=20261217b"></script>
 </body>
