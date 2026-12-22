@@ -1,5 +1,81 @@
 {
   "updated": "2026-12-22",
+  "layout": [
+    {
+      "type": "column",
+      "until": "2027-01-12",
+      "blocks": [
+        {
+          "type": "banner",
+          "text": "What's new in the Jungle",
+          "image": "jungle-leaves.png",
+          "height": 60,
+          "size": 24
+        },
+        {
+          "type": "column",
+          "background": "#333333",
+          "radius": 0,
+          "padding": 12,
+          "paddingX": 20,
+          "gap": 10,
+          "blocks": [
+            {
+              "type": "headline"
+            },
+            {
+              "type": "carousel"
+            },
+            {
+              "type": "news-rows"
+            }
+          ]
+        },
+        {
+          "type": "line"
+        },
+        {
+          "type": "banner",
+          "text": "Patch notes",
+          "image": "patch-notes-leaves.png",
+          "height": 52,
+          "size": 22
+        },
+        {
+          "type": "patch-notes"
+        }
+      ]
+    },
+    {
+      "type": "column",
+      "from": "2027-01-13",
+      "blocks": [
+        {
+          "type": "banner",
+          "text": "Patch notes",
+          "image": "patch-notes-leaves.png",
+          "height": 52,
+          "size": 22
+        },
+        {
+          "type": "patch-notes"
+        },
+        {
+          "type": "line"
+        },
+        {
+          "type": "banner",
+          "text": "What's new in the Jungle",
+          "image": "jungle-leaves.png",
+          "height": 60,
+          "size": 24
+        },
+        {
+          "type": "news"
+        }
+      ]
+    }
+  ],
   "items": [
     {
       "id": "octoputs-holiday-sale",
@@ -15,6 +91,42 @@
       "clipFps": 8,
       "link": "https://assetstore.unity.com/packages/slug/328105",
       "linkLabel": "See Octoputs on the Asset Store",
+      "blocks": [
+        {
+          "type": "row",
+          "blocks": [
+            {
+              "type": "badge",
+              "text": "50% OFF"
+            },
+            {
+              "type": "column",
+              "blocks": [
+                {
+                  "type": "title",
+                  "text": "Octoputs is 50% off for Grabbit users!"
+                },
+                {
+                  "type": "title",
+                  "text": "New Year Sale, and there's a new FPS demo to try",
+                  "size": 16,
+                  "color": "#FFD23F"
+                },
+                {
+                  "type": "text",
+                  "text": "Move, drag, attach and animate anything in your game, with simple blocks you stack and preview in the Inspector."
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "text": "See Octoputs on the Asset Store",
+          "color": "#6B4FC7",
+          "link": "https://assetstore.unity.com/packages/slug/328105"
+        }
+      ],
       "until": "2027-01-12"
     },
     {
