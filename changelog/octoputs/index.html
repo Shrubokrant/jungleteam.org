@@ -111,7 +111,23 @@
 <div class="liana-sep" aria-hidden="true"></div>
 <main>
 <p class="missing" id="missing"></p>
-<div class="versions"><a href="#v1.4.0">1.4.0</a><a href="#v1.3.1">1.3.1</a><a href="#v1.3.0">1.3.0</a><a href="#v1.2.3">1.2.3</a><a href="#v1.2.2">1.2.2</a><a href="#v1.2.1">1.2.1</a><a href="#v1.1.3">1.1.3</a><a href="#v1.1.2">1.1.2</a><a href="#v1.1.1">1.1.1</a><a href="#v1.1.0">1.1.0</a></div>
+<div class="versions"><a href="#v1.4.1">1.4.1</a><a href="#v1.4.0">1.4.0</a><a href="#v1.3.1">1.3.1</a><a href="#v1.3.0">1.3.0</a><a href="#v1.2.3">1.2.3</a><a href="#v1.2.2">1.2.2</a><a href="#v1.2.1">1.2.1</a><a href="#v1.1.3">1.1.3</a><a href="#v1.1.2">1.1.2</a><a href="#v1.1.1">1.1.1</a><a href="#v1.1.0">1.1.0</a></div>
+<section class="release" id="v1.4.1">
+    <h2><a href="#v1.4.1">1.4.1</a></h2>
+    <h3>23 December 2026</h3>
+<h4>Fixed</h4>
+<ul><li>
+An Attaching Agent switched off while it grabs or drops lets go of its object, so its holding point no longer stays occupied and refuses every later grab.
+</li><li>
+An object released while it is still attaching stays released instead of ending up attached again.
+</li><li>
+Depenetration (Post-Physics) pushes an object out of a floor or wall made of several pieces by the right distance, instead of once per piece.
+</li><li>
+An object made of several colliders is reported gone from a Collision or Trigger 2D Relay when its last collider leaves, not its first.
+</li><li>
+A Constrainer whose target is destroyed first no longer logs errors every physics step.
+</li></ul>
+</section>
 <section class="release" id="v1.4.0">
     <h2><a href="#v1.4.0">1.4.0</a></h2>
     <h3>22 December 2026</h3>
