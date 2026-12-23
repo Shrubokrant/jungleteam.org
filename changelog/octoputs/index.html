@@ -111,7 +111,49 @@
 <div class="liana-sep" aria-hidden="true"></div>
 <main>
 <p class="missing" id="missing"></p>
-<div class="versions"><a href="#v1.3.0">1.3.0</a><a href="#v1.2.3">1.2.3</a><a href="#v1.2.2">1.2.2</a><a href="#v1.2.1">1.2.1</a><a href="#v1.1.3">1.1.3</a><a href="#v1.1.2">1.1.2</a><a href="#v1.1.1">1.1.1</a><a href="#v1.1.0">1.1.0</a></div>
+<div class="versions"><a href="#v1.4.0">1.4.0</a><a href="#v1.3.1">1.3.1</a><a href="#v1.3.0">1.3.0</a><a href="#v1.2.3">1.2.3</a><a href="#v1.2.2">1.2.2</a><a href="#v1.2.1">1.2.1</a><a href="#v1.1.3">1.1.3</a><a href="#v1.1.2">1.1.2</a><a href="#v1.1.1">1.1.1</a><a href="#v1.1.0">1.1.0</a></div>
+<section class="release" id="v1.4.0">
+    <h2><a href="#v1.4.0">1.4.0</a></h2>
+    <h3>22 December 2026</h3>
+<h4>Added</h4>
+<ul><li>
+Sequencer preview: a speed picker (0.1x to 4x), <strong>Loop</strong> and <strong>Ping-Pong</strong>, and a button that finds the previewed object in the Hierarchy.
+</li><li>
+Sequencer: Play Motion clips unfold to show the motion they play, and you can edit and monitor it from the clip.
+</li><li>
+Play Motion shows the motion it plays on its row and has a Monitor with ghosts of the movement.
+</li><li>
+Go And Return: drag its rest spot and offset in the Scene view with Unity's move and rotate handle.
+</li><li>
+The Transform Pipeline gizmo shows what each modifier did to the object.
+</li></ul>
+<h4>Changed</h4>
+<ul><li>
+A cleaner Inspector: commands name their operations as chips you can click, operations lead with their type, lists are lighter (an empty list shows a <strong>None</strong> pill that adds the first entry) and reactions line up with the other fields.
+</li><li>
+Monitor: <strong>Parts to Monitor</strong> names each part by what it is, <strong>Scene Gizmos</strong> explains its modules, and the Scene view handles (angle ranges, Noise Offset, motion path turns) are bigger and easier to read and drag. Path labels are off by default.
+</li><li>
+Value graphs open in the Value Graph window from an <strong>Open Graph</strong> button; the window has a hint bar, right-click Add Node and drag-to-connect, and shows values outside Play mode.
+</li><li>
+The right-click <strong>Set Up...</strong> window is now <strong>Jungle &gt; Octoputs &gt; Make Interactive...</strong>.
+</li></ul>
+<h4>Fixed</h4>
+<ul><li>
+Sequencer: Delayed steps start after their delay, Cooldowns no longer skip preview loops, Undo and Redo replay the preview, steps after an instant step line up, and the object picker opens at once in large scenes.
+</li><li>
+The Sequencer preview no longer leaves Script simulation mode on in Project Settings, and no longer shows stand-in cubes before they move.
+</li><li>
+A Transformer re-reads its objects in edit mode, and says once (with the reason) when it has no objects to move.
+</li></ul>
+</section>
+<section class="release" id="v1.3.1">
+    <h2><a href="#v1.3.1">1.3.1</a></h2>
+    <h3>16 December 2026</h3>
+<h4>Fixed</h4>
+<ul><li>
+Fixed the top of Jungle inspectors being cut off on Unity versions before 6.5.
+</li></ul>
+</section>
 <section class="release" id="v1.3.0">
     <h2><a href="#v1.3.0">1.3.0</a></h2>
     <h3>15 December 2026</h3>
