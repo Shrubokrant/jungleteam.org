@@ -11,7 +11,7 @@
     <meta property="og:title" content="How to scatter prefabs on terrain without overlap in Unity">
     <meta property="og:description" content="Scatter rocks, trees and props at random with a minimum distance and a slope limit. A free Unity script, and when a plugin helps.">
     <meta property="og:url" content="https://jungleteam.org/guides/scatter-prefabs-without-overlap/">
-    <meta property="og:image" content="https://jungleteam.org/img/grabbit-logo.webp">
+    <meta property="og:image" content="https://jungleteam.org/img/guides/scatter.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
   "headline": "How to scatter prefabs on terrain without overlap in Unity",
   "description": "Scatter rocks, trees and props at random with a minimum distance and a slope limit. A free Unity script, and when a plugin helps.",
   "url": "https://jungleteam.org/guides/scatter-prefabs-without-overlap/",
-  "image": "https://jungleteam.org/img/grabbit-logo.webp",
+  "image": "https://jungleteam.org/img/guides/scatter.webp",
   "datePublished": "2026-12-24",
   "dateModified": "2026-12-24",
   "author": {
@@ -62,6 +62,7 @@
 <p class="crumb"><a href="/guides/">Guides</a></p>
 <h1>How to scatter prefabs on terrain without overlap in Unity</h1>
 <p class="intro">Pick random points, cast a ray down to the ground, and reject any point that is too steep or too close to one you already placed. This component does it in the Editor and keeps the prefab links.</p>
+<img class="shot" src="/img/guides/scatter.webp" width="1280" height="640" alt="Objects scattered over terrain with space between them">
 
 <section>
 <h2>The free way: one component</h2>
@@ -160,7 +161,7 @@ public class ScatterArea : MonoBehaviour
 </ul>
 </section>
 
-
+<p class="tested">Tested in Unity 6000.0.51f1 and 6000.5.2f1 on 24 December 2026.</p>
 </main>
 
 <footer>

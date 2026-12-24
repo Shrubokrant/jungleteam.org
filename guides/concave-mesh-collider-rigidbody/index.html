@@ -11,7 +11,7 @@
     <meta property="og:title" content="How to use a concave mesh collider on a Rigidbody in Unity">
     <meta property="og:description" content="Unity doesn&#x27;t support non-convex MeshColliders on a moving Rigidbody. Four ways around it, three of them free, with a script.">
     <meta property="og:url" content="https://jungleteam.org/guides/concave-mesh-collider-rigidbody/">
-    <meta property="og:image" content="https://jungleteam.org/img/grabbit-logo.webp">
+    <meta property="og:image" content="https://jungleteam.org/img/guides/collider.webp">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
@@ -23,7 +23,7 @@
   "headline": "How to use a concave mesh collider on a Rigidbody in Unity",
   "description": "Unity doesn't support non-convex MeshColliders on a moving Rigidbody. Four ways around it, three of them free, with a script.",
   "url": "https://jungleteam.org/guides/concave-mesh-collider-rigidbody/",
-  "image": "https://jungleteam.org/img/grabbit-logo.webp",
+  "image": "https://jungleteam.org/img/guides/collider.webp",
   "datePublished": "2026-12-24",
   "dateModified": "2026-12-24",
   "author": {
@@ -62,6 +62,7 @@
 <p class="crumb"><a href="/guides/">Guides</a></p>
 <h1>How to use a concave mesh collider on a Rigidbody in Unity</h1>
 <p class="intro">You can't, directly. Unity doesn't support a non-convex <code>MeshCollider</code> on a Rigidbody unless the body is kinematic, and logs <code>Concave Mesh Colliders are not supported when used with dynamic Rigidbody GameObjects</code>. The way around it is to build the shape from several convex colliders.</p>
+<img class="shot" src="/img/guides/collider.webp" width="1280" height="640" alt="Two open crates with a ball dropped on each. With one convex collider the ball rests on top; with one per part it falls inside">
 
 <section>
 <h2>The free ways</h2>
@@ -126,7 +127,7 @@ public static class ConvexParts
 </ul>
 </section>
 
-
+<p class="tested">Tested in Unity 6000.0.51f1 and 6000.5.2f1 on 24 December 2026.</p>
 </main>
 
 <footer>
