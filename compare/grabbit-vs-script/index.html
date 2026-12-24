@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Grabbit 2 or your own placement script: which do you need?</title>
+    <meta name="description" content="An honest comparison of Grabbit 2 and a Physics.Simulate script for placing props in Unity, including when you don&#x27;t need the plugin.">
+    <link rel="canonical" href="https://jungleteam.org/compare/grabbit-vs-script/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Jungle">
+    <meta property="og:title" content="Grabbit 2 or your own placement script: which do you need?">
+    <meta property="og:description" content="An honest comparison of Grabbit 2 and a Physics.Simulate script for placing props in Unity, including when you don&#x27;t need the plugin.">
+    <meta property="og:url" content="https://jungleteam.org/compare/grabbit-vs-script/">
+    <meta property="og:image" content="https://jungleteam.org/img/grabbit-logo.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/plugin.css?v=20261225">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Grabbit 2 or your own placement script: which do you need?",
+  "description": "An honest comparison of Grabbit 2 and a Physics.Simulate script for placing props in Unity, including when you don't need the plugin.",
+  "url": "https://jungleteam.org/compare/grabbit-vs-script/",
+  "image": "https://jungleteam.org/img/grabbit-logo.webp",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "author": {
+    "@type": "Person",
+    "name": "Will Besnard",
+    "url": "https://jungleteam.org/about.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Jungle",
+    "url": "https://jungleteam.org/"
+  },
+  "about": [
+    "Unity",
+    "Grabbit 2"
+  ]
+}
+    </script>
+</head>
+<body>
+
+<header>
+    <a href="/"><img src="/img/jungle-logo-stacked.svg" alt="Jungle"></a>
+    <nav>
+        <a href="/#plugins">Plugins</a>
+        <a href="/guides/">Guides</a>
+        <a href="/demos/">Demos</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/about.html">Hire / About</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+    </nav>
+</header>
+
+<main class="guide">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>Grabbit 2 or your own placement script: which do you need?</h1>
+<p class="intro">A 70-line script drops props onto the ground for free. Grabbit 2 costs US$40 and is worth it when you place props often, want to steer them, or have many concave meshes. I make Grabbit, so check my reasons below.</p>
+
+<div class="pair">
+<section>
+<h2>Use a script when</h2>
+<p>You drop props a few times per project, need exact spacing, generate levels from code, or have one or two concave meshes. It's also the only choice at runtime: Grabbit works in the Editor only.</p>
+</section>
+<section>
+<h2>Buy Grabbit 2 when</h2>
+<p>You dress scenes by hand every week, want piles that look natural, or need colliders on dozens of concave props.</p>
+</section>
+</div>
+
+<section>
+<h2>Side by side</h2>
+<table class="wide">
+<tr><th scope="col"></th><th scope="col">Your own script</th><th scope="col">Grabbit 2</th></tr>
+<tr><th scope="row">Price</th><td>Free</td><td>US$40, or US$6 from Grabbit 1</td></tr>
+<tr><th scope="row">Drop a selection onto the ground</th><td>Yes, <a href="/guides/drop-objects-on-terrain/">with this script</a></td><td>Yes</td></tr>
+<tr><th scope="row">Watch the fall and stop it halfway</th><td>Only if you build it</td><td>Yes, hold and release Space</td></tr>
+<tr><th scope="row">Drag objects that bump into the scene</th><td>Only if you build it</td><td>Yes</td></tr>
+<tr><th scope="row">Minimum distance and slope limit</th><td>Yes, <a href="/guides/scatter-prefabs-without-overlap/">with this script</a></td><td>No</td></tr>
+<tr><th scope="row">Same layout again from a seed</th><td>Yes</td><td>I don't offer a seed setting</td></tr>
+<tr><th scope="row">Colliders for concave meshes</th><td>With a library such as V-HACD and your own code</td><td>Built in, with a preview</td></tr>
+<tr><th scope="row">Change how it works</th><td>Anything you like</td><td>The settings it has</td></tr>
+<tr><th scope="row">Unity version</th><td>Any you support</td><td>Unity 6</td></tr>
+</table>
+</section>
+
+<section>
+<h2>What it costs to build the rest</h2>
+<p>The simple drop is easy. The work is in the parts around it: undo, putting back every collider and Rigidbody setting, concave shapes, and keeping the Editor responsive while physics runs. If you need only the first of these, don't pay for the others.</p>
+</section>
+
+<section>
+<h2>Free guides</h2>
+<ul>
+<li><a href="/guides/drop-objects-on-terrain/">Drop objects onto terrain with physics</a></li>
+<li><a href="/guides/scatter-prefabs-without-overlap/">Scatter prefabs without overlap</a></li>
+<li><a href="/guides/concave-mesh-collider-rigidbody/">Concave mesh colliders on a Rigidbody</a></li>
+</ul>
+</section>
+<p class="tested">Prices are list prices before tax, as of December 2026.</p>
+</main>
+
+<footer>
+    <a href="/tos.html">Terms</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+</footer>
+
+</body>
+</html>

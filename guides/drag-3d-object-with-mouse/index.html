@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to drag a 3D object with the mouse in Unity (new Input System)</title>
+    <meta name="description" content="Drag objects in 3D with the mouse or a finger using Unity&#x27;s Input System. A free 35-line script, and when a plugin is worth it.">
+    <link rel="canonical" href="https://jungleteam.org/guides/drag-3d-object-with-mouse/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Jungle">
+    <meta property="og:title" content="How to drag a 3D object with the mouse in Unity (new Input System)">
+    <meta property="og:description" content="Drag objects in 3D with the mouse or a finger using Unity&#x27;s Input System. A free 35-line script, and when a plugin is worth it.">
+    <meta property="og:url" content="https://jungleteam.org/guides/drag-3d-object-with-mouse/">
+    <meta property="og:image" content="https://jungleteam.org/img/octoputs-card.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/plugin.css?v=20261225">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How to drag a 3D object with the mouse in Unity (new Input System)",
+  "description": "Drag objects in 3D with the mouse or a finger using Unity's Input System. A free 35-line script, and when a plugin is worth it.",
+  "url": "https://jungleteam.org/guides/drag-3d-object-with-mouse/",
+  "image": "https://jungleteam.org/img/octoputs-card.webp",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "author": {
+    "@type": "Person",
+    "name": "Will Besnard",
+    "url": "https://jungleteam.org/about.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Jungle",
+    "url": "https://jungleteam.org/"
+  },
+  "about": [
+    "Unity",
+    "Octoputs"
+  ]
+}
+    </script>
+</head>
+<body>
+
+<header>
+    <a href="/"><img src="/img/jungle-logo-stacked.svg" alt="Jungle"></a>
+    <nav>
+        <a href="/#plugins">Plugins</a>
+        <a href="/guides/">Guides</a>
+        <a href="/demos/">Demos</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/about.html">Hire / About</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+    </nav>
+</header>
+
+<main class="guide">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>How to drag a 3D object with the mouse in Unity (new Input System)</h1>
+<p class="intro">Cast a ray from the camera to find the object, then move it along a plane that passes through the point you clicked. The script reads <code>Pointer.current</code>, so it works with a mouse and with touch.</p>
+
+<section>
+<h2>The free way: one script on the camera</h2>
+<ol>
+<li>Add <code>DragWithPointer</code> to your camera.</li>
+<li>Put the draggable objects on their own layer, each with a collider, and pick that layer in <b>Draggable</b>.</li>
+<li>Press Play and drag. Leave <b>Along Ground</b> on for a board or a floor, or turn it off to drag facing the camera.</li>
+</ol>
+<div class="code"><span>DragWithPointer.cs</span><pre tabindex="0"><code>using UnityEngine;
+using UnityEngine.InputSystem;
+
+// Put this on the camera.
+[RequireComponent(typeof(Camera))]
+public class DragWithPointer : MonoBehaviour
+{
+    public LayerMask draggable;
+    public bool alongGround = true;
+
+    Camera cam;
+    Transform held;
+    Vector3 offset;
+    Plane plane;
+
+    void Awake() =&gt; cam = GetComponent&lt;Camera&gt;();
+
+    void Update()
+    {
+        Pointer pointer = Pointer.current;
+        if (pointer == null) return;
+        Ray ray = cam.ScreenPointToRay(pointer.position.ReadValue());
+
+        if (pointer.press.wasPressedThisFrame &amp;&amp; Physics.Raycast(ray, out RaycastHit hit, 100, draggable))
+        {
+            held = hit.transform;
+            offset = held.position - hit.point;
+            plane = new Plane(alongGround ? Vector3.up : -transform.forward, hit.point);
+        }
+        if (pointer.press.wasReleasedThisFrame) held = null;
+
+        if (held &amp;&amp; plane.Raycast(ray, out float distance))
+            held.position = ray.GetPoint(distance) + offset;
+    }
+}</code></pre></div>
+<h3>Why the object jumps in other scripts</h3>
+<p>Many examples move the object's center to the cursor, so it jumps when you grab it by a corner. The <code>offset</code> above keeps it where you took hold of it.</p>
+<h3>What about OnMouseDrag?</h3>
+<p>Before Unity 6.4, <code>OnMouseDrag</code> isn't called in a project that uses only the new Input System. <a href="https://docs.unity3d.com/6000.4/Documentation/Manual/WhatsNewUnity64.html">Unity 6.4 added it back</a>. You still have to write the plane and the offset yourself.</p>
+<p>This script sets the position directly, so the object goes through walls. If that matters, see <a href="/guides/drag-rigidbody-without-going-through-walls/">dragging a Rigidbody without going through walls</a>.</p>
+</section>
+<section>
+<h2>With Octoputs</h2>
+<p><a href="/octoputs/">Octoputs</a> is my plugin for this. It costs US$60 on the <a href="https://assetstore.unity.com/packages/tools/game-toolkits/octoputs-move-drag-attach-328105">Asset Store</a> and needs Unity 6.</p>
+<ol>
+<li>Select the objects, right-click and open <b>Quick Setup</b> under Octoputs.</li>
+<li>Mark them as <b>Draggable</b>, choose <b>Direct</b> or <b>Physics</b>, and press <b>Apply</b>.</li>
+<li>Press Play. Change how the drag feels with a preset such as Heavy, Jelly, Tilt or Grid.</li>
+</ol>
+</section>
+
+<div class="pair">
+<section>
+<h2>Use the free way when</h2>
+<p>You need to move an object from A to B and nothing more.</p>
+</section>
+<section>
+<h2>Buy Octoputs when</h2>
+<p>Dragging is a big part of your game, and it needs weight, tilt, slots, or XR input.</p>
+</section>
+</div>
+
+<section>
+<h2>Related</h2>
+<ul>
+<li><a href="/guides/drag-rigidbody-without-going-through-walls/">Drag a Rigidbody without going through walls</a></li>
+<li><a href="/guides/snap-object-to-slot/">Snap an object into a slot on drop</a></li>
+<li><a href="/guides/fan-cards-in-a-hand/">Fan cards in a hand</a></li>
+<li><a href="/guides/move-objects-in-sequence/">Move objects one after another</a></li>
+<li><a href="/compare/octoputs-vs-tween-library/">Octoputs, a tween library or your own script</a></li>
+</ul>
+</section>
+
+
+</main>
+
+<footer>
+    <a href="/tos.html">Terms</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+</footer>
+
+</body>
+</html>

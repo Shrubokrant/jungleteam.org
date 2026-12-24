@@ -31,5 +31,6 @@ jobs:
           scp -i /tmp/key -o StrictHostKeyChecking=no -r octoputs/benchmark/. root@204.168.245.80:/var/www/jungleteam/octoputs/benchmark/
           ssh -i /tmp/key -o StrictHostKeyChecking=no root@204.168.245.80 "mkdir -p /var/www/jungleteam/grabbit /var/www/jungleteam/monkey"
           for p in octoputs grabbit monkey; do scp -i /tmp/key -o StrictHostKeyChecking=no $p/index.html root@204.168.245.80:/var/www/jungleteam/$p/index.html; done
+          scp -i /tmp/key -o StrictHostKeyChecking=no -r guides compare root@204.168.245.80:/var/www/jungleteam/
           scp -i /tmp/key -o StrictHostKeyChecking=no plugin.css robots.txt sitemap.xml llms.txt root@204.168.245.80:/var/www/jungleteam/
           rm /tmp/key

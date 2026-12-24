@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Octoputs, a tween library or your own script: which do you need?</title>
+    <meta name="description" content="An honest comparison of Octoputs with DOTween, PrimeTween and plain C# for moving and dragging objects in Unity, including when you don&#x27;t need Octoputs.">
+    <link rel="canonical" href="https://jungleteam.org/compare/octoputs-vs-tween-library/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Jungle">
+    <meta property="og:title" content="Octoputs, a tween library or your own script: which do you need?">
+    <meta property="og:description" content="An honest comparison of Octoputs with DOTween, PrimeTween and plain C# for moving and dragging objects in Unity, including when you don&#x27;t need Octoputs.">
+    <meta property="og:url" content="https://jungleteam.org/compare/octoputs-vs-tween-library/">
+    <meta property="og:image" content="https://jungleteam.org/img/octoputs-card.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/plugin.css?v=20261225">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Octoputs, a tween library or your own script: which do you need?",
+  "description": "An honest comparison of Octoputs with DOTween, PrimeTween and plain C# for moving and dragging objects in Unity, including when you don't need Octoputs.",
+  "url": "https://jungleteam.org/compare/octoputs-vs-tween-library/",
+  "image": "https://jungleteam.org/img/octoputs-card.webp",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "author": {
+    "@type": "Person",
+    "name": "Will Besnard",
+    "url": "https://jungleteam.org/about.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Jungle",
+    "url": "https://jungleteam.org/"
+  },
+  "about": [
+    "Unity",
+    "Octoputs"
+  ]
+}
+    </script>
+</head>
+<body>
+
+<header>
+    <a href="/"><img src="/img/jungle-logo-stacked.svg" alt="Jungle"></a>
+    <nav>
+        <a href="/#plugins">Plugins</a>
+        <a href="/guides/">Guides</a>
+        <a href="/demos/">Demos</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/about.html">Hire / About</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+    </nav>
+</header>
+
+<main class="guide">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>Octoputs, a tween library or your own script: which do you need?</h1>
+<p class="intro">If you know where an object goes and when, use a free tween library. If the player decides, by dragging, dropping or carrying things, that is what Octoputs is for. I make Octoputs, so check my reasons below.</p>
+
+<div class="pair">
+<section>
+<h2>Use code or tweens when</h2>
+<p>You animate UI, pop-ups, pickups or doors, you need one simple drag, or your project isn't on Unity 6. You can use a tween library next to Octoputs too.</p>
+</section>
+<section>
+<h2>Buy Octoputs when</h2>
+<p>Grabbing, dropping and carrying is a big part of your game, each object needs its own feel, or people who don't code need to tune it.</p>
+</section>
+</div>
+
+<section>
+<h2>Side by side</h2>
+<table class="wide">
+<tr><th scope="col"></th><th scope="col">Plain C#</th><th scope="col">DOTween or PrimeTween</th><th scope="col">Octoputs</th></tr>
+<tr><th scope="row">Price</th><td>Free</td><td>Free versions</td><td>US$60</td></tr>
+<tr><th scope="row">Move from A to B with easing</th><td>A few lines</td><td>One line</td><td>Set up in the Inspector</td></tr>
+<tr><th scope="row">Sequences</th><td><a href="/guides/move-objects-in-sequence/">Coroutines</a></td><td>Yes, in code</td><td>Yes, on a timeline you can preview in Edit mode</td></tr>
+<tr><th scope="row">Drag and drop with slots</th><td><a href="/guides/snap-object-to-slot/">Two scripts</a> for the basics</td><td>You write it</td><td>Yes</td></tr>
+<tr><th scope="row">Stop at walls while dragging</th><td><a href="/guides/drag-rigidbody-without-going-through-walls/">With a Rigidbody</a></td><td>You write it</td><td>Yes, with or without full physics</td></tr>
+<tr><th scope="row">Follow a moving target</th><td>You write it</td><td>Not what they are made for</td><td>Yes</td></tr>
+<tr><th scope="row">Things to learn</th><td>Nothing new</td><td>A small API</td><td>Its components and how they fit together</td></tr>
+<tr><th scope="row">Unity version</th><td>Any</td><td>Older versions too</td><td>Unity 6</td></tr>
+</table>
+</section>
+
+<section>
+<h2>With an AI coding agent</h2>
+<p>I had an agent build the same 39 movement tasks four ways. It spent $1.99 with Octoputs, $3.52 with plain C#, $3.88 with DOTween and $4.08 with PrimeTween. All four passed the final checks. I tuned the Octoputs tools on these same tasks, so expect different savings on yours. <a href="/octoputs/benchmark/">Every task, prompt and cost</a>.</p>
+</section>
+
+<section>
+<h2>Free guides</h2>
+<ul>
+<li><a href="/guides/drag-3d-object-with-mouse/">Drag a 3D object with the mouse</a></li>
+<li><a href="/guides/drag-rigidbody-without-going-through-walls/">Drag a Rigidbody without going through walls</a></li>
+<li><a href="/guides/snap-object-to-slot/">Snap an object into a slot on drop</a></li>
+<li><a href="/guides/fan-cards-in-a-hand/">Fan cards in a hand</a></li>
+<li><a href="/guides/move-objects-in-sequence/">Move objects one after another</a></li>
+</ul>
+</section>
+<p class="tested">Prices are list prices before tax, as of December 2026.</p>
+</main>
+
+<footer>
+    <a href="/tos.html">Terms</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+</footer>
+
+</body>
+</html>

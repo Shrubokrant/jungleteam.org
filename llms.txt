@@ -15,3 +15,24 @@
 - [Grabbit 2 quick start](https://jungleteam.org/docs/grabbit/quickstart/)
 - [Grabbit 2 colliders](https://jungleteam.org/docs/grabbit/colliders/)
 - [Agent cost benchmark](https://jungleteam.org/octoputs/benchmark/): 39 movement tasks with Octoputs, plain C#, DOTween and PrimeTween.
+
+## How-to guides
+
+Each one starts with a free script or a built-in Unity feature, then says when the plugin is worth it.
+
+- [Drop objects onto terrain with physics](https://jungleteam.org/guides/drop-objects-on-terrain/)
+- [Scatter prefabs without overlap](https://jungleteam.org/guides/scatter-prefabs-without-overlap/)
+- [Concave mesh colliders on a Rigidbody](https://jungleteam.org/guides/concave-mesh-collider-rigidbody/)
+- [Drag a 3D object with the mouse](https://jungleteam.org/guides/drag-3d-object-with-mouse/)
+- [Drag a Rigidbody without going through walls](https://jungleteam.org/guides/drag-rigidbody-without-going-through-walls/)
+- [Snap an object into a slot on drop](https://jungleteam.org/guides/snap-object-to-slot/)
+- [Fan cards in a hand](https://jungleteam.org/guides/fan-cards-in-a-hand/)
+- [Move objects one after another](https://jungleteam.org/guides/move-objects-in-sequence/)
+- [Replace GameObjects with a prefab](https://jungleteam.org/guides/replace-objects-with-prefab/)
+- [Rename many GameObjects at once](https://jungleteam.org/guides/rename-multiple-gameobjects/)
+
+## Comparisons
+
+- [Grabbit 2 or your own script](https://jungleteam.org/compare/grabbit-vs-script/)
+- [Octoputs, a tween library or your own script](https://jungleteam.org/compare/octoputs-vs-tween-library/)
+- [MonKey or Unity Search](https://jungleteam.org/compare/monkey-vs-unity-search/)

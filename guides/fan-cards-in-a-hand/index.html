@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to fan cards in a hand in Unity</title>
+    <meta name="description" content="Lay out a hand of cards along an arc in Unity, with a raised card under the mouse. A free script of about 40 lines.">
+    <link rel="canonical" href="https://jungleteam.org/guides/fan-cards-in-a-hand/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Jungle">
+    <meta property="og:title" content="How to fan cards in a hand in Unity">
+    <meta property="og:description" content="Lay out a hand of cards along an arc in Unity, with a raised card under the mouse. A free script of about 40 lines.">
+    <meta property="og:url" content="https://jungleteam.org/guides/fan-cards-in-a-hand/">
+    <meta property="og:image" content="https://jungleteam.org/img/octoputs-card.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/plugin.css?v=20261225">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How to fan cards in a hand in Unity",
+  "description": "Lay out a hand of cards along an arc in Unity, with a raised card under the mouse. A free script of about 40 lines.",
+  "url": "https://jungleteam.org/guides/fan-cards-in-a-hand/",
+  "image": "https://jungleteam.org/img/octoputs-card.webp",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "author": {
+    "@type": "Person",
+    "name": "Will Besnard",
+    "url": "https://jungleteam.org/about.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Jungle",
+    "url": "https://jungleteam.org/"
+  },
+  "about": [
+    "Unity",
+    "Octoputs"
+  ]
+}
+    </script>
+</head>
+<body>
+
+<header>
+    <a href="/"><img src="/img/jungle-logo-stacked.svg" alt="Jungle"></a>
+    <nav>
+        <a href="/#plugins">Plugins</a>
+        <a href="/guides/">Guides</a>
+        <a href="/demos/">Demos</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/about.html">Hire / About</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+    </nav>
+</header>
+
+<main class="guide">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>How to fan cards in a hand in Unity</h1>
+<p class="intro">Put the cards on a big circle whose center is far below the hand. Turn each card by a few degrees more than the one before it, and move it up by the radius. The cards spread and tilt together.</p>
+
+<section>
+<h2>The free way: one component</h2>
+<ol>
+<li>Add <code>CardHand</code> to an empty object where the hand should be.</li>
+<li>Make the cards its children. The hand updates in the Editor as you add them.</li>
+<li>Raise <b>Radius</b> for a flatter hand. Raise <b>Degrees Per Card</b> to spread it.</li>
+</ol>
+<div class="code"><span>CardHand.cs</span><pre tabindex="0"><code>using UnityEngine;
+
+// Put this on an empty object and make the cards its children.
+[ExecuteAlways]
+public class CardHand : MonoBehaviour
+{
+    public float radius = 8;
+    public float degreesPerCard = 6;
+    public float maxDegrees = 50;
+    public float depthStep = 0.01f;
+    public float speed = 12;
+    public Transform raised;          // set this to the card under the mouse
+    public float raiseHeight = 0.6f;
+
+    void Update()
+    {
+        int count = transform.childCount;
+        float step = count &gt; 1 ? Mathf.Min(degreesPerCard, maxDegrees / (count - 1)) : 0;
+
+        for (int i = 0; i &lt; count; i++)
+        {
+            Transform card = transform.GetChild(i);
+            float angle = (i - (count - 1) / 2f) * step;
+            Quaternion rotation = Quaternion.Euler(0, 0, -angle);
+            Vector3 position = rotation * Vector3.up * radius - Vector3.up * radius;
+            position.z = -i * depthStep;
+
+            if (card == raised)
+            {
+                position += Vector3.up * raiseHeight;
+                position.z = -count * depthStep;
+                rotation = Quaternion.identity;
+            }
+
+            float t = Application.isPlaying ? 1 - Mathf.Exp(-speed * Time.deltaTime) : 1;
+            card.localPosition = Vector3.Lerp(card.localPosition, position, t);
+            card.localRotation = Quaternion.Slerp(card.localRotation, rotation, t);
+        }
+    }
+}</code></pre></div>
+<h3>What to watch for</h3>
+<ul>
+<li>The script lays out the cards and nothing else. To lift the card under the mouse, find it with a raycast and set <code>raised</code>.</li>
+<li>Cards face the camera when it looks along the hand's blue axis. Turn the hand if you see their backs.</li>
+<li>With many cards the arc stops growing at <b>Max Degrees</b>, and the cards overlap more.</li>
+<li>To take a card out of the hand, change its parent. The others close the gap by themselves.</li>
+</ul>
+</section>
+<section>
+<h2>With Octoputs</h2>
+<p><a href="/octoputs/">Octoputs</a> is my plugin for this. It costs US$60 on the <a href="https://assetstore.unity.com/packages/tools/game-toolkits/octoputs-move-drag-attach-328105">Asset Store</a> and needs Unity 6.</p>
+<p>It comes with a card game example: a hand in an arc, cards you drag onto the table, and slots that accept them. You can <a href="/demos/octoputs/">play it in your browser</a> and start your game from it.</p>
+<p>It handles moving the cards, not the rules. You write turns, costs and effects yourself.</p>
+</section>
+
+<div class="pair">
+<section>
+<h2>Use the free way when</h2>
+<p>You only need the layout, or you already have your own drag and drop.</p>
+</section>
+<section>
+<h2>Buy Octoputs when</h2>
+<p>You also need dragging, slots and good-feeling motion, and want a working example to start from.</p>
+</section>
+</div>
+
+<section>
+<h2>Related</h2>
+<ul>
+<li><a href="/guides/drag-3d-object-with-mouse/">Drag a 3D object with the mouse</a></li>
+<li><a href="/guides/drag-rigidbody-without-going-through-walls/">Drag a Rigidbody without going through walls</a></li>
+<li><a href="/guides/snap-object-to-slot/">Snap an object into a slot on drop</a></li>
+<li><a href="/guides/move-objects-in-sequence/">Move objects one after another</a></li>
+<li><a href="/compare/octoputs-vs-tween-library/">Octoputs, a tween library or your own script</a></li>
+</ul>
+</section>
+
+
+</main>
+
+<footer>
+    <a href="/tos.html">Terms</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+</footer>
+
+</body>
+</html>

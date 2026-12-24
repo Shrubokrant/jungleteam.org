@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to scatter prefabs on terrain without overlap in Unity</title>
+    <meta name="description" content="Scatter rocks, trees and props at random with a minimum distance and a slope limit. A free Unity script, and when a plugin helps.">
+    <link rel="canonical" href="https://jungleteam.org/guides/scatter-prefabs-without-overlap/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Jungle">
+    <meta property="og:title" content="How to scatter prefabs on terrain without overlap in Unity">
+    <meta property="og:description" content="Scatter rocks, trees and props at random with a minimum distance and a slope limit. A free Unity script, and when a plugin helps.">
+    <meta property="og:url" content="https://jungleteam.org/guides/scatter-prefabs-without-overlap/">
+    <meta property="og:image" content="https://jungleteam.org/img/grabbit-logo.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/plugin.css?v=20261225">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How to scatter prefabs on terrain without overlap in Unity",
+  "description": "Scatter rocks, trees and props at random with a minimum distance and a slope limit. A free Unity script, and when a plugin helps.",
+  "url": "https://jungleteam.org/guides/scatter-prefabs-without-overlap/",
+  "image": "https://jungleteam.org/img/grabbit-logo.webp",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "author": {
+    "@type": "Person",
+    "name": "Will Besnard",
+    "url": "https://jungleteam.org/about.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Jungle",
+    "url": "https://jungleteam.org/"
+  },
+  "about": [
+    "Unity",
+    "Grabbit 2"
+  ]
+}
+    </script>
+</head>
+<body>
+
+<header>
+    <a href="/"><img src="/img/jungle-logo-stacked.svg" alt="Jungle"></a>
+    <nav>
+        <a href="/#plugins">Plugins</a>
+        <a href="/guides/">Guides</a>
+        <a href="/demos/">Demos</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/about.html">Hire / About</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+    </nav>
+</header>
+
+<main class="guide">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>How to scatter prefabs on terrain without overlap in Unity</h1>
+<p class="intro">Pick random points, cast a ray down to the ground, and reject any point that is too steep or too close to one you already placed. This component does it in the Editor and keeps the prefab links.</p>
+
+<section>
+<h2>The free way: one component</h2>
+<ol>
+<li>Save the script as <code>ScatterArea.cs</code>, outside any <code>Editor</code> folder.</li>
+<li>Add it to an empty object above your terrain and fill in the prefabs.</li>
+<li>Right-click the component's header and pick <b>Scatter</b>. Change the seed for another layout.</li>
+</ol>
+<div class="code"><span>ScatterArea.cs</span><pre tabindex="0"><code>using System.Collections.Generic;
+using UnityEngine;
+#if UNITY_EDITOR
+using UnityEditor;
+#endif
+
+public class ScatterArea : MonoBehaviour
+{
+    public GameObject[] prefabs;
+    public int count = 50;
+    public Vector2 size = new Vector2(20, 20);
+    public float minDistance = 1.5f;
+    [Range(0, 90)] public float maxSlope = 35;
+    [Range(0, 1)] public float alignToSlope = 0.5f;
+    public Vector2 scale = new Vector2(0.8f, 1.2f);
+    public int seed = 1;
+
+    void OnDrawGizmosSelected() =&gt;
+        Gizmos.DrawWireCube(transform.position, new Vector3(size.x, 0, size.y));
+
+#if UNITY_EDITOR
+    [ContextMenu("Scatter")]
+    void Scatter()
+    {
+        for (int i = transform.childCount - 1; i &gt;= 0; i--)
+            Undo.DestroyObjectImmediate(transform.GetChild(i).gameObject);
+
+        Physics.SyncTransforms();
+        var random = new System.Random(seed);
+        float Range(float min, float max) =&gt; Mathf.Lerp(min, max, (float)random.NextDouble());
+
+        var placed = new List&lt;Vector3&gt;();
+        for (int attempt = 0; attempt &lt; count * 30 &amp;&amp; placed.Count &lt; count; attempt++)
+        {
+            Vector3 from = transform.position + new Vector3(Range(-size.x, size.x) / 2, 0, Range(-size.y, size.y) / 2);
+            if (!Physics.Raycast(from, Vector3.down, out RaycastHit hit)) continue;
+            if (Vector3.Angle(hit.normal, Vector3.up) &gt; maxSlope) continue;
+            if (placed.Exists(p =&gt; Vector3.Distance(p, hit.point) &lt; minDistance)) continue;
+
+            GameObject prefab = prefabs[random.Next(prefabs.Length)];
+            var copy = (GameObject)PrefabUtility.InstantiatePrefab(prefab, transform);
+            Quaternion tilt = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(Vector3.up, hit.normal), alignToSlope);
+            copy.transform.SetPositionAndRotation(hit.point, tilt * Quaternion.Euler(0, Range(0, 360), 0));
+            copy.transform.localScale *= Range(scale.x, scale.y);
+            Undo.RegisterCreatedObjectUndo(copy, "Scatter");
+            placed.Add(hit.point);
+        }
+        Debug.Log($"Placed {placed.Count} of {count}.");
+    }
+#endif
+}</code></pre></div>
+<h3>What to watch for</h3>
+<ul>
+<li>Scattering again deletes every child of the object first. Don't keep anything else under it.</li>
+<li>The distance is measured between pivots. For big and small prefabs together, use the size of the biggest one.</li>
+<li>If the area is too full, it places fewer objects and logs how many.</li>
+</ul>
+<p>For grass and forests with thousands of trees, use the terrain's own Paint Trees and Paint Details tools. They draw much faster than separate objects.</p>
+</section>
+<section>
+<h2>With Grabbit 2</h2>
+<p><a href="/grabbit/">Grabbit 2</a> is my plugin for this. It costs US$40 on the <a href="https://assetstore.unity.com/packages/tools/level-design/grabbit-2-physics-placement-collider-generation-386736">Asset Store</a> and needs Unity 6.</p>
+<p>Grabbit keeps objects apart with physics instead of a distance.</p>
+<ul>
+<li><b>Create</b> spawns prefabs from a weighted collection and lets them settle with gravity.</li>
+<li><b>Scatter &gt; Randomize</b> throws the objects you selected to random spots in a box, and picks a new spot for any that would end up inside the scene.</li>
+</ul>
+<p>I built no minimum distance or slope limit into it. If you need those, the script above is the better tool.</p>
+</section>
+
+<div class="pair">
+<section>
+<h2>Use the free way when</h2>
+<p>You want even spacing, a slope limit, or a layout you can repeat from a seed.</p>
+</section>
+<section>
+<h2>Buy Grabbit 2 when</h2>
+<p>You want piles, clutter and debris that lean on each other and on the scene.</p>
+</section>
+</div>
+
+<section>
+<h2>Related</h2>
+<ul>
+<li><a href="/guides/drop-objects-on-terrain/">Drop objects onto terrain with physics</a></li>
+<li><a href="/guides/concave-mesh-collider-rigidbody/">Concave mesh colliders on a Rigidbody</a></li>
+<li><a href="/compare/grabbit-vs-script/">Grabbit 2 or your own script</a></li>
+</ul>
+</section>
+
+
+</main>
+
+<footer>
+    <a href="/tos.html">Terms</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+</footer>
+
+</body>
+</html>

@@ -12,4 +12,18 @@
     <url><loc>https://jungleteam.org/changelog/octoputs/</loc></url>
     <url><loc>https://jungleteam.org/changelog/grabbit-2/</loc></url>
     <url><loc>https://jungleteam.org/about.html</loc></url>
+    <url><loc>https://jungleteam.org/guides/</loc></url>
+    <url><loc>https://jungleteam.org/guides/drop-objects-on-terrain/</loc></url>
+    <url><loc>https://jungleteam.org/guides/scatter-prefabs-without-overlap/</loc></url>
+    <url><loc>https://jungleteam.org/guides/concave-mesh-collider-rigidbody/</loc></url>
+    <url><loc>https://jungleteam.org/guides/drag-3d-object-with-mouse/</loc></url>
+    <url><loc>https://jungleteam.org/guides/drag-rigidbody-without-going-through-walls/</loc></url>
+    <url><loc>https://jungleteam.org/guides/snap-object-to-slot/</loc></url>
+    <url><loc>https://jungleteam.org/guides/fan-cards-in-a-hand/</loc></url>
+    <url><loc>https://jungleteam.org/guides/move-objects-in-sequence/</loc></url>
+    <url><loc>https://jungleteam.org/guides/replace-objects-with-prefab/</loc></url>
+    <url><loc>https://jungleteam.org/guides/rename-multiple-gameobjects/</loc></url>
+    <url><loc>https://jungleteam.org/compare/grabbit-vs-script/</loc></url>
+    <url><loc>https://jungleteam.org/compare/octoputs-vs-tween-library/</loc></url>
+    <url><loc>https://jungleteam.org/compare/monkey-vs-unity-search/</loc></url>
 </urlset>

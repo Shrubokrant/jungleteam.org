@@ -73,6 +73,9 @@ foreach ($plugin in "octoputs", "grabbit", "monkey") {
     if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload $plugin/index.html"; exit 1 }
 }
 
+scp -i $key -r "$here\guides" "$here\compare" "${server}:${remote}/"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload guides/ and compare/"; exit 1 }
+
 scp -i $key "$here\plugin.css" "$here\robots.txt" "$here\sitemap.xml" "$here\llms.txt" "${server}:${remote}/"
 if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload plugin.css, robots.txt, sitemap.xml and llms.txt"; exit 1 }
 

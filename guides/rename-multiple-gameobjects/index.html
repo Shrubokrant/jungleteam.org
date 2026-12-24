@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to rename multiple GameObjects at once in Unity</title>
+    <meta name="description" content="Batch rename selected GameObjects in Unity: numbers, prefixes, find and replace. A free Editor script with undo.">
+    <link rel="canonical" href="https://jungleteam.org/guides/rename-multiple-gameobjects/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Jungle">
+    <meta property="og:title" content="How to rename multiple GameObjects at once in Unity">
+    <meta property="og:description" content="Batch rename selected GameObjects in Unity: numbers, prefixes, find and replace. A free Editor script with undo.">
+    <meta property="og:url" content="https://jungleteam.org/guides/rename-multiple-gameobjects/">
+    <meta property="og:image" content="https://jungleteam.org/img/monkey-icon.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/plugin.css?v=20261225">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How to rename multiple GameObjects at once in Unity",
+  "description": "Batch rename selected GameObjects in Unity: numbers, prefixes, find and replace. A free Editor script with undo.",
+  "url": "https://jungleteam.org/guides/rename-multiple-gameobjects/",
+  "image": "https://jungleteam.org/img/monkey-icon.webp",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "author": {
+    "@type": "Person",
+    "name": "Will Besnard",
+    "url": "https://jungleteam.org/about.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Jungle",
+    "url": "https://jungleteam.org/"
+  },
+  "about": [
+    "Unity",
+    "MonKey"
+  ]
+}
+    </script>
+</head>
+<body>
+
+<header>
+    <a href="/"><img src="/img/jungle-logo-stacked.svg" alt="Jungle"></a>
+    <nav>
+        <a href="/#plugins">Plugins</a>
+        <a href="/guides/">Guides</a>
+        <a href="/demos/">Demos</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/about.html">Hire / About</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+    </nav>
+</header>
+
+<main class="guide">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>How to rename multiple GameObjects at once in Unity</h1>
+<p class="intro">I know of no built-in command that adds numbers or a prefix to many GameObjects. A small Editor window does it, with undo.</p>
+
+<section>
+<h2>The free way: a small Editor window</h2>
+<ol>
+<li>Save the script as <code>RenameSelection.cs</code> in a folder named <code>Editor</code>.</li>
+<li>Select the objects and run <b>Tools &gt; Rename Selection</b>.</li>
+<li>Type a pattern and press <b>Rename</b>.</li>
+</ol>
+<table>
+<tr><th scope="row">Pattern</th><th scope="col">Crate becomes</th></tr>
+<tr><td><code>{name}_{n}</code></td><td>Crate_01, Crate_02</td></tr>
+<tr><td><code>Old_{name}</code></td><td>Old_Crate</td></tr>
+<tr><td><code>Rock {n}</code></td><td>Rock 01, Rock 02</td></tr>
+</table>
+<p>To replace a word, fill in <b>Find</b> and <b>Replace With</b>, and set the pattern to <code>{name}</code>.</p>
+<div class="code"><span>RenameSelection.cs</span><pre tabindex="0"><code>using System.Linq;
+using UnityEditor;
+using UnityEngine;
+
+public class RenameSelection : ScriptableWizard
+{
+    [Tooltip("{name} is the old name, {n} is the number.")]
+    public string pattern = "{name}_{n}";
+    public string find = "";
+    public string replaceWith = "";
+    public int firstNumber = 1;
+    public int digits = 2;
+
+    [MenuItem("Tools/Rename Selection")]
+    static void Open() =&gt; DisplayWizard&lt;RenameSelection&gt;("Rename Selection", "Rename");
+
+    void OnWizardCreate()
+    {
+        // Selection order is not reliable, so number the objects as they appear in the Hierarchy.
+        GameObject[] objects = Selection.gameObjects
+            .Where(o =&gt; o.scene.IsValid())
+            .OrderBy(o =&gt; string.Concat(o.GetComponentsInParent&lt;Transform&gt;(true).Reverse()
+                .Select(t =&gt; t.GetSiblingIndex().ToString("D6"))))
+            .ToArray();
+
+        Undo.RecordObjects(objects, "Rename Selection");
+        for (int i = 0; i &lt; objects.Length; i++)
+        {
+            string name = find == "" ? objects[i].name : objects[i].name.Replace(find, replaceWith);
+            objects[i].name = pattern.Replace("{name}", name).Replace("{n}", (firstNumber + i).ToString("D" + digits));
+        }
+    }
+}</code></pre></div>
+<h3>What to watch for</h3>
+<ul>
+<li>Numbers follow the order in the Hierarchy, from top to bottom, not the order you clicked in.</li>
+<li>It renames objects in the scene, not files in the Project window.</li>
+<li>Animation clips find child objects by name. Renaming an animated child breaks its clip.</li>
+</ul>
+</section>
+<section>
+<h2>With MonKey</h2>
+<p><a href="/monkey/">MonKey</a> is my command palette for the Unity Editor. It costs US$40 on the <a href="https://assetstore.unity.com/packages/tools/utilities/monkey-productivity-commands-119938">Asset Store</a> and needs Unity 2022.3 or newer.</p>
+<p>Open the palette and type "rename". There are commands to rename, replace a term, add a prefix or suffix, and add or update numbers. Numbers follow the order you selected the objects in.</p>
+</section>
+
+<div class="pair">
+<section>
+<h2>Use the free way when</h2>
+<p>You rename in bulk now and then. The script is enough.</p>
+</section>
+<section>
+<h2>Buy MonKey when</h2>
+<p>Renaming is one of many chores you repeat, and you want them all behind one key.</p>
+</section>
+</div>
+
+<section>
+<h2>Related</h2>
+<ul>
+<li><a href="/guides/replace-objects-with-prefab/">Replace GameObjects with a prefab</a></li>
+<li><a href="/compare/monkey-vs-unity-search/">MonKey or Unity Search</a></li>
+</ul>
+</section>
+
+
+</main>
+
+<footer>
+    <a href="/tos.html">Terms</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+</footer>
+
+</body>
+</html>

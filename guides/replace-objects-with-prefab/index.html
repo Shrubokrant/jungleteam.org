@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to replace GameObjects with a prefab in Unity</title>
+    <meta name="description" content="Swap selected GameObjects for a prefab and keep their position, rotation and scale. Unity can do it alone; a free script adds random prefabs.">
+    <link rel="canonical" href="https://jungleteam.org/guides/replace-objects-with-prefab/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Jungle">
+    <meta property="og:title" content="How to replace GameObjects with a prefab in Unity">
+    <meta property="og:description" content="Swap selected GameObjects for a prefab and keep their position, rotation and scale. Unity can do it alone; a free script adds random prefabs.">
+    <meta property="og:url" content="https://jungleteam.org/guides/replace-objects-with-prefab/">
+    <meta property="og:image" content="https://jungleteam.org/img/monkey-icon.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/plugin.css?v=20261225">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How to replace GameObjects with a prefab in Unity",
+  "description": "Swap selected GameObjects for a prefab and keep their position, rotation and scale. Unity can do it alone; a free script adds random prefabs.",
+  "url": "https://jungleteam.org/guides/replace-objects-with-prefab/",
+  "image": "https://jungleteam.org/img/monkey-icon.webp",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "author": {
+    "@type": "Person",
+    "name": "Will Besnard",
+    "url": "https://jungleteam.org/about.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Jungle",
+    "url": "https://jungleteam.org/"
+  },
+  "about": [
+    "Unity",
+    "MonKey"
+  ]
+}
+    </script>
+</head>
+<body>
+
+<header>
+    <a href="/"><img src="/img/jungle-logo-stacked.svg" alt="Jungle"></a>
+    <nav>
+        <a href="/#plugins">Plugins</a>
+        <a href="/guides/">Guides</a>
+        <a href="/demos/">Demos</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/about.html">Hire / About</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+    </nav>
+</header>
+
+<main class="guide">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>How to replace GameObjects with a prefab in Unity</h1>
+<p class="intro">Unity does this without any plugin. Select the objects in the Hierarchy, right-click, and choose <b>Prefab &gt; Replace</b>. They keep their position, rotation and scale.</p>
+
+<section>
+<h2>The free way: built into Unity</h2>
+<ol>
+<li>Select one or more objects in the Hierarchy.</li>
+<li>Right-click and pick <b>Prefab &gt; Replace</b>, then choose the prefab.</li>
+</ol>
+<p>You can also hold Ctrl (Cmd on macOS) and drag a prefab from the Project window onto an object in the Hierarchy. Both work on plain GameObjects and on instances of other prefabs.</p>
+</section>
+<section>
+<h2>Replace with random prefabs: a script</h2>
+<p>Unity's own command puts the same prefab everywhere. To swap 50 placeholder rocks for a mix of five, use this script. Save it as <code>ReplaceWithPrefabs.cs</code> in a folder named <code>Editor</code>, select the objects, and run <b>Tools &gt; Replace Selection With Random Prefabs</b>.</p>
+<div class="code"><span>ReplaceWithPrefabs.cs</span><pre tabindex="0"><code>using UnityEditor;
+using UnityEngine;
+
+public class ReplaceWithPrefabs : ScriptableWizard
+{
+    public GameObject[] prefabs;
+    public bool keepName = false;
+
+    [MenuItem("Tools/Replace Selection With Random Prefabs")]
+    static void Open() =&gt; DisplayWizard&lt;ReplaceWithPrefabs&gt;("Replace Selection", "Replace");
+
+    void OnWizardCreate()
+    {
+        if (prefabs == null || prefabs.Length == 0) return;
+        foreach (Transform old in Selection.GetTransforms(SelectionMode.TopLevel | SelectionMode.Editable))
+        {
+            GameObject prefab = prefabs[Random.Range(0, prefabs.Length)];
+            var copy = (GameObject)PrefabUtility.InstantiatePrefab(prefab, old.gameObject.scene);
+            Undo.RegisterCreatedObjectUndo(copy, "Replace With Prefabs");
+            copy.transform.SetParent(old.parent, false);
+            copy.transform.SetLocalPositionAndRotation(old.localPosition, old.localRotation);
+            copy.transform.localScale = old.localScale;
+            copy.transform.SetSiblingIndex(old.GetSiblingIndex());
+            if (keepName) copy.name = old.name;
+            Undo.DestroyObjectImmediate(old.gameObject);
+        }
+    }
+}</code></pre></div>
+<h3>What to watch for</h3>
+<ul>
+<li>The old objects are deleted with everything on them. Fields in other scripts that pointed to them become empty.</li>
+<li>The old scale is copied as it is. A placeholder cube scaled to 3 gives you a prefab scaled to 3.</li>
+</ul>
+</section>
+<section>
+<h2>With MonKey</h2>
+<p><a href="/monkey/">MonKey</a> is my command palette for the Unity Editor. It costs US$40 on the <a href="https://assetstore.unity.com/packages/tools/utilities/monkey-productivity-commands-119938">Asset Store</a> and needs Unity 2022.3 or newer.</p>
+<p>Its <b>Replace Selected GameObjects</b> command takes one or several prefabs, in order or at random, and asks if you want to keep names and scale.</p>
+</section>
+
+<div class="pair">
+<section>
+<h2>Use the free way when</h2>
+<p>Always start with Unity's own command. Add the script when you need a random mix.</p>
+</section>
+<section>
+<h2>Buy MonKey when</h2>
+<p>You do this kind of chore every day and want many commands behind one key. Don't buy it for this alone.</p>
+</section>
+</div>
+
+<section>
+<h2>Related</h2>
+<ul>
+<li><a href="/guides/rename-multiple-gameobjects/">Rename many GameObjects at once</a></li>
+<li><a href="/compare/monkey-vs-unity-search/">MonKey or Unity Search</a></li>
+</ul>
+</section>
+
+
+</main>
+
+<footer>
+    <a href="/tos.html">Terms</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+</footer>
+
+</body>
+</html>

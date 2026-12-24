@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to use a concave mesh collider on a Rigidbody in Unity</title>
+    <meta name="description" content="Unity doesn&#x27;t support non-convex MeshColliders on a moving Rigidbody. Four ways around it, three of them free, with a script.">
+    <link rel="canonical" href="https://jungleteam.org/guides/concave-mesh-collider-rigidbody/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Jungle">
+    <meta property="og:title" content="How to use a concave mesh collider on a Rigidbody in Unity">
+    <meta property="og:description" content="Unity doesn&#x27;t support non-convex MeshColliders on a moving Rigidbody. Four ways around it, three of them free, with a script.">
+    <meta property="og:url" content="https://jungleteam.org/guides/concave-mesh-collider-rigidbody/">
+    <meta property="og:image" content="https://jungleteam.org/img/grabbit-logo.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/plugin.css?v=20261225">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How to use a concave mesh collider on a Rigidbody in Unity",
+  "description": "Unity doesn't support non-convex MeshColliders on a moving Rigidbody. Four ways around it, three of them free, with a script.",
+  "url": "https://jungleteam.org/guides/concave-mesh-collider-rigidbody/",
+  "image": "https://jungleteam.org/img/grabbit-logo.webp",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "author": {
+    "@type": "Person",
+    "name": "Will Besnard",
+    "url": "https://jungleteam.org/about.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Jungle",
+    "url": "https://jungleteam.org/"
+  },
+  "about": [
+    "Unity",
+    "Grabbit 2"
+  ]
+}
+    </script>
+</head>
+<body>
+
+<header>
+    <a href="/"><img src="/img/jungle-logo-stacked.svg" alt="Jungle"></a>
+    <nav>
+        <a href="/#plugins">Plugins</a>
+        <a href="/guides/">Guides</a>
+        <a href="/demos/">Demos</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/about.html">Hire / About</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+    </nav>
+</header>
+
+<main class="guide">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>How to use a concave mesh collider on a Rigidbody in Unity</h1>
+<p class="intro">You can't, directly. Unity doesn't support a non-convex <code>MeshCollider</code> on a Rigidbody unless the body is kinematic. The way around it is to build the shape from several convex colliders.</p>
+
+<section>
+<h2>The free ways</h2>
+<h3>1. Make it kinematic</h3>
+<p>If you move the object from code and it never falls or gets pushed, tick <b>Is Kinematic</b>. The concave collider then works as it is.</p>
+<h3>2. Build it from boxes, spheres and capsules</h3>
+<p>Add a few child objects with simple colliders. The Rigidbody on the parent treats them as one shape. This is the fastest option at runtime, and for a table or a shelf it takes a minute.</p>
+<h3>3. Give each part its own convex collider</h3>
+<p>If the model is already split into parts, such as a seat, legs and a back, make each part convex. Select the root and run <b>Tools &gt; Add Convex Collider Per Part</b>. Save the script in a folder named <code>Editor</code>.</p>
+<div class="code"><span>ConvexParts.cs</span><pre tabindex="0"><code>using UnityEditor;
+using UnityEngine;
+
+public static class ConvexParts
+{
+    [MenuItem("Tools/Add Convex Collider Per Part")]
+    static void Add()
+    {
+        foreach (GameObject root in Selection.gameObjects)
+        foreach (MeshFilter part in root.GetComponentsInChildren&lt;MeshFilter&gt;())
+        {
+            if (!part.TryGetComponent(out MeshCollider mesh))
+                mesh = Undo.AddComponent&lt;MeshCollider&gt;(part.gameObject);
+            Undo.RecordObject(mesh, "Add Convex Collider");
+            mesh.sharedMesh = part.sharedMesh;
+            mesh.convex = true;
+        }
+    }
+}</code></pre></div>
+<p>It doesn't help when the whole model is one mesh, because one convex collider fills every hole.</p>
+<h3>4. Split the mesh automatically</h3>
+<p>Convex decomposition cuts one mesh into convex pieces for you. Unity publishes a <a href="https://github.com/Unity-Technologies/VHACD">V-HACD package</a> on GitHub, and <a href="https://github.com/SarahWeiii/CoACD">CoACD</a> is a newer library that follows the shape more closely. I haven't tested those two packages for this page. You call them from your own code and save the pieces yourself.</p>
+</section>
+<section>
+<h2>With Grabbit 2</h2>
+<p><a href="/grabbit/">Grabbit 2</a> is my plugin for this. It costs US$40 on the <a href="https://assetstore.unity.com/packages/tools/level-design/grabbit-2-physics-placement-collider-generation-386736">Asset Store</a> and needs Unity 6.</p>
+<p>It runs the same two libraries from a menu, with a preview.</p>
+<ol>
+<li>Choose a baking strategy: <b>Balance</b> uses V-HACD, <b>Precision</b> uses CoACD and is much slower, and <b>Performance</b> fits boxes, spheres and capsules.</li>
+<li>Bake the colliders onto your object or prefab.</li>
+<li>Switch off any piece you don't want in the <b>Baked Colliders</b> window.</li>
+</ol>
+<p>The baked colliders are ordinary Unity colliders. They stay in your game without Grabbit. The <a href="/docs/grabbit/colliders/">collider guide</a> has the details.</p>
+</section>
+
+<div class="pair">
+<section>
+<h2>Use the free way when</h2>
+<p>You have a few props, or models already split into parts.</p>
+</section>
+<section>
+<h2>Buy Grabbit 2 when</h2>
+<p>You have many concave props and don't want to cut up each one by hand.</p>
+</section>
+</div>
+
+<section>
+<h2>Related</h2>
+<ul>
+<li><a href="/guides/drop-objects-on-terrain/">Drop objects onto terrain with physics</a></li>
+<li><a href="/guides/scatter-prefabs-without-overlap/">Scatter prefabs without overlap</a></li>
+<li><a href="/compare/grabbit-vs-script/">Grabbit 2 or your own script</a></li>
+</ul>
+</section>
+
+
+</main>
+
+<footer>
+    <a href="/tos.html">Terms</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+</footer>
+
+</body>
+</html>

@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to drag a Rigidbody without it going through walls in Unity</title>
+    <meta name="description" content="Stop dragged objects passing through walls in Unity: steer the Rigidbody by velocity instead of setting its position. Free script included.">
+    <link rel="canonical" href="https://jungleteam.org/guides/drag-rigidbody-without-going-through-walls/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Jungle">
+    <meta property="og:title" content="How to drag a Rigidbody without it going through walls in Unity">
+    <meta property="og:description" content="Stop dragged objects passing through walls in Unity: steer the Rigidbody by velocity instead of setting its position. Free script included.">
+    <meta property="og:url" content="https://jungleteam.org/guides/drag-rigidbody-without-going-through-walls/">
+    <meta property="og:image" content="https://jungleteam.org/img/octoputs-card.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/plugin.css?v=20261225">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How to drag a Rigidbody without it going through walls in Unity",
+  "description": "Stop dragged objects passing through walls in Unity: steer the Rigidbody by velocity instead of setting its position. Free script included.",
+  "url": "https://jungleteam.org/guides/drag-rigidbody-without-going-through-walls/",
+  "image": "https://jungleteam.org/img/octoputs-card.webp",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "author": {
+    "@type": "Person",
+    "name": "Will Besnard",
+    "url": "https://jungleteam.org/about.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Jungle",
+    "url": "https://jungleteam.org/"
+  },
+  "about": [
+    "Unity",
+    "Octoputs"
+  ]
+}
+    </script>
+</head>
+<body>
+
+<header>
+    <a href="/"><img src="/img/jungle-logo-stacked.svg" alt="Jungle"></a>
+    <nav>
+        <a href="/#plugins">Plugins</a>
+        <a href="/guides/">Guides</a>
+        <a href="/demos/">Demos</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/about.html">Hire / About</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+    </nav>
+</header>
+
+<main class="guide">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>How to drag a Rigidbody without it going through walls in Unity</h1>
+<p class="intro">Don't set the position while dragging. Setting <code>transform.position</code> skips physics, so nothing can stop the object. Set the Rigidbody's velocity toward the cursor instead, and the physics engine keeps it out of walls.</p>
+
+<section>
+<h2>The free way: steer it by velocity</h2>
+<ol>
+<li>Add <code>DragRigidbody</code> to your camera.</li>
+<li>Give the draggable objects a Rigidbody and a collider, put them on their own layer, and pick that layer in <b>Draggable</b>.</li>
+<li>Press Play and drag an object into a wall. It stops there and slides along it.</li>
+</ol>
+<div class="code"><span>DragRigidbody.cs</span><pre tabindex="0"><code>using UnityEngine;
+using UnityEngine.InputSystem;
+
+// Put this on the camera. Draggable objects need a Rigidbody and a collider.
+[RequireComponent(typeof(Camera))]
+public class DragRigidbody : MonoBehaviour
+{
+    public LayerMask draggable;
+    public float follow = 15;
+    public float maxSpeed = 20;
+
+    Camera cam;
+    Rigidbody held;
+    Vector3 offset, target;
+    Plane plane;
+    bool hadGravity;
+    CollisionDetectionMode oldDetection;
+
+    void Awake() =&gt; cam = GetComponent&lt;Camera&gt;();
+
+    void Update()
+    {
+        Pointer pointer = Pointer.current;
+        if (pointer == null) return;
+        Ray ray = cam.ScreenPointToRay(pointer.position.ReadValue());
+
+        if (pointer.press.wasPressedThisFrame &amp;&amp; Physics.Raycast(ray, out RaycastHit hit, 100, draggable) &amp;&amp; hit.rigidbody)
+            Grab(hit);
+        if (pointer.press.wasReleasedThisFrame)
+            Release();
+        if (held &amp;&amp; plane.Raycast(ray, out float distance))
+            target = ray.GetPoint(distance) + offset;
+    }
+
+    void FixedUpdate()
+    {
+        if (!held) return;
+        held.linearVelocity = Vector3.ClampMagnitude((target - held.position) * follow, maxSpeed);
+        held.angularVelocity *= 0.9f;
+    }
+
+    void Grab(RaycastHit hit)
+    {
+        held = hit.rigidbody;
+        offset = held.position - hit.point;
+        plane = new Plane(-transform.forward, hit.point);
+        hadGravity = held.useGravity;
+        oldDetection = held.collisionDetectionMode;
+        held.useGravity = false;
+        held.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+    }
+
+    void Release()
+    {
+        if (!held) return;
+        held.useGravity = hadGravity;
+        held.collisionDetectionMode = oldDetection;
+        held = null;
+    }
+
+    void OnDisable() =&gt; Release();
+}</code></pre></div>
+<h3>What to watch for</h3>
+<ul>
+<li>Don't tick <b>Is Kinematic</b> on the dragged object. Kinematic bodies ignore walls.</li>
+<li>Keep <b>Max Speed</b> on. A fast flick of the mouse otherwise gives a huge velocity, and thin walls are the first to fail.</li>
+<li>The object pushes other Rigidbodies. Raise their mass if they fly away too easily.</li>
+<li>The code uses <code>linearVelocity</code>. Before Unity 6 it was called <code>velocity</code>.</li>
+</ul>
+</section>
+<section>
+<h2>With Octoputs</h2>
+<p><a href="/octoputs/">Octoputs</a> is my plugin for this. It costs US$60 on the <a href="https://assetstore.unity.com/packages/tools/game-toolkits/octoputs-move-drag-attach-328105">Asset Store</a> and needs Unity 6.</p>
+<p>It can keep a dragged object out of walls without making it a physics object.</p>
+<ol>
+<li>Select the object, right-click, open <b>Quick Setup</b> under Octoputs, and mark it as <b>Draggable</b> with <b>Direct</b>.</li>
+<li>On the drag operation, pick the <b>Wall-Safe</b> or <b>Surface Slide</b> preset.</li>
+</ol>
+<p>The object then checks the way ahead before each move, and keeps a clean drag with no wobble or bounce. Pick <b>Physics</b> instead if you want it to push things. The <a href="/docs/octoputs/tutorial-pipelines/">transform operations tutorial</a> lists every preset.</p>
+</section>
+
+<div class="pair">
+<section>
+<h2>Use the free way when</h2>
+<p>Your objects have a Rigidbody anyway and it's fine if they bump into things.</p>
+</section>
+<section>
+<h2>Buy Octoputs when</h2>
+<p>You want a precise drag that still respects walls, or a different feel per object.</p>
+</section>
+</div>
+
+<section>
+<h2>Related</h2>
+<ul>
+<li><a href="/guides/drag-3d-object-with-mouse/">Drag a 3D object with the mouse</a></li>
+<li><a href="/guides/snap-object-to-slot/">Snap an object into a slot on drop</a></li>
+<li><a href="/guides/fan-cards-in-a-hand/">Fan cards in a hand</a></li>
+<li><a href="/guides/move-objects-in-sequence/">Move objects one after another</a></li>
+<li><a href="/compare/octoputs-vs-tween-library/">Octoputs, a tween library or your own script</a></li>
+</ul>
+</section>
+
+
+</main>
+
+<footer>
+    <a href="/tos.html">Terms</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+</footer>
+
+</body>
+</html>

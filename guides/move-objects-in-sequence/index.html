@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to move objects one after another in Unity</title>
+    <meta name="description" content="Chain movements in Unity with one coroutine: open a door, then slide a crate, then two moves at once. Free code, tween libraries and a visual option.">
+    <link rel="canonical" href="https://jungleteam.org/guides/move-objects-in-sequence/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Jungle">
+    <meta property="og:title" content="How to move objects one after another in Unity">
+    <meta property="og:description" content="Chain movements in Unity with one coroutine: open a door, then slide a crate, then two moves at once. Free code, tween libraries and a visual option.">
+    <meta property="og:url" content="https://jungleteam.org/guides/move-objects-in-sequence/">
+    <meta property="og:image" content="https://jungleteam.org/img/octoputs-card.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/plugin.css?v=20261225">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How to move objects one after another in Unity",
+  "description": "Chain movements in Unity with one coroutine: open a door, then slide a crate, then two moves at once. Free code, tween libraries and a visual option.",
+  "url": "https://jungleteam.org/guides/move-objects-in-sequence/",
+  "image": "https://jungleteam.org/img/octoputs-card.webp",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "author": {
+    "@type": "Person",
+    "name": "Will Besnard",
+    "url": "https://jungleteam.org/about.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Jungle",
+    "url": "https://jungleteam.org/"
+  },
+  "about": [
+    "Unity",
+    "Octoputs"
+  ]
+}
+    </script>
+</head>
+<body>
+
+<header>
+    <a href="/"><img src="/img/jungle-logo-stacked.svg" alt="Jungle"></a>
+    <nav>
+        <a href="/#plugins">Plugins</a>
+        <a href="/guides/">Guides</a>
+        <a href="/demos/">Demos</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/about.html">Hire / About</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+    </nav>
+</header>
+
+<main class="guide">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>How to move objects one after another in Unity</h1>
+<p class="intro">Write one coroutine that moves an object, and <code>yield return</code> it once per step. Each step waits for the one before it. To run two at once, start both and then wait for both.</p>
+
+<section>
+<h2>The free way: a coroutine</h2>
+<p>This example opens a door, waits, slides a crate in, then turns the crate while the door closes. Add it to any object and set the two fields.</p>
+<div class="code"><span>CrateSequence.cs</span><pre tabindex="0"><code>using System.Collections;
+using UnityEngine;
+
+public class CrateSequence : MonoBehaviour
+{
+    public Transform door, crate;
+
+    IEnumerator Start()
+    {
+        Vector3 doorUp = door.position + Vector3.up * 3;
+        Vector3 crateIn = crate.position + Vector3.forward * 4;
+        Quaternion turned = crate.rotation * Quaternion.Euler(0, 90, 0);
+
+        // One after another
+        yield return Move(door, doorUp, door.rotation, 0.5f);
+        yield return new WaitForSeconds(0.2f);
+        yield return Move(crate, crateIn, crate.rotation, 1);
+
+        // At the same time: start both, then wait for both
+        Coroutine turn = StartCoroutine(Move(crate, crateIn, turned, 0.5f));
+        Coroutine close = StartCoroutine(Move(door, doorUp + Vector3.down * 3, door.rotation, 0.8f));
+        yield return turn;
+        yield return close;
+    }
+
+    static IEnumerator Move(Transform item, Vector3 position, Quaternion rotation, float seconds)
+    {
+        Vector3 fromPosition = item.position;
+        Quaternion fromRotation = item.rotation;
+        for (float time = 0; time &lt; seconds; time += Time.deltaTime)
+        {
+            float t = Mathf.SmoothStep(0, 1, time / seconds);
+            item.SetPositionAndRotation(Vector3.Lerp(fromPosition, position, t), Quaternion.Slerp(fromRotation, rotation, t));
+            yield return null;
+        }
+        item.SetPositionAndRotation(position, rotation);
+    }
+}</code></pre></div>
+<h3>What to watch for</h3>
+<ul>
+<li>A coroutine stops when its object is disabled, and leaves things halfway.</li>
+<li>Two moves on the same object at the same time fight each other. Here the turn keeps the position where the slide ended.</li>
+<li>The last line sets the exact end position, so errors don't add up over the steps.</li>
+</ul>
+</section>
+<section>
+<h2>Also free: a tween library</h2>
+<p><a href="https://github.com/KyryloKuzyk/PrimeTween">PrimeTween</a> and <a href="https://dotween.demigiant.com/">DOTween</a> both have sequences and many easing curves. If you write code and have more than a handful of moves, start with one of them instead of the coroutine.</p>
+</section>
+<section>
+<h2>With Octoputs</h2>
+<p><a href="/octoputs/">Octoputs</a> is my plugin for this. It costs US$60 on the <a href="https://assetstore.unity.com/packages/tools/game-toolkits/octoputs-move-drag-attach-328105">Asset Store</a> and needs Unity 6.</p>
+<p>Its Sequencer shows each step as a clip on a timeline. You drag clips to change the order or run them together, and press Play in the window to preview without entering Play mode. When the preview stops, everything goes back to where it was. The <a href="/docs/jungle/sequencer/">Sequencer page</a> shows how.</p>
+</section>
+
+<div class="pair">
+<section>
+<h2>Use the free way when</h2>
+<p>You have a few moves and are happy to write code. A tween library covers most games.</p>
+</section>
+<section>
+<h2>Buy Octoputs when</h2>
+<p>You want to see and scrub the timing in the Editor, or someone who doesn't code sets it up. I <a href="/compare/octoputs-vs-tween-library/">compared Octoputs with tween libraries</a>.</p>
+</section>
+</div>
+
+<section>
+<h2>Related</h2>
+<ul>
+<li><a href="/guides/drag-3d-object-with-mouse/">Drag a 3D object with the mouse</a></li>
+<li><a href="/guides/drag-rigidbody-without-going-through-walls/">Drag a Rigidbody without going through walls</a></li>
+<li><a href="/guides/snap-object-to-slot/">Snap an object into a slot on drop</a></li>
+<li><a href="/guides/fan-cards-in-a-hand/">Fan cards in a hand</a></li>
+<li><a href="/compare/octoputs-vs-tween-library/">Octoputs, a tween library or your own script</a></li>
+</ul>
+</section>
+
+
+</main>
+
+<footer>
+    <a href="/tos.html">Terms</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+</footer>
+
+</body>
+</html>

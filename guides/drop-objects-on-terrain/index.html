@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to drop objects onto terrain with physics in the Unity Editor</title>
+    <meta name="description" content="Let props fall and settle on terrain without entering Play mode. A free Editor script using Physics.Simulate, and when a plugin is worth it.">
+    <link rel="canonical" href="https://jungleteam.org/guides/drop-objects-on-terrain/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Jungle">
+    <meta property="og:title" content="How to drop objects onto terrain with physics in the Unity Editor">
+    <meta property="og:description" content="Let props fall and settle on terrain without entering Play mode. A free Editor script using Physics.Simulate, and when a plugin is worth it.">
+    <meta property="og:url" content="https://jungleteam.org/guides/drop-objects-on-terrain/">
+    <meta property="og:image" content="https://jungleteam.org/img/grabbit-logo.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/plugin.css?v=20261225">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How to drop objects onto terrain with physics in the Unity Editor",
+  "description": "Let props fall and settle on terrain without entering Play mode. A free Editor script using Physics.Simulate, and when a plugin is worth it.",
+  "url": "https://jungleteam.org/guides/drop-objects-on-terrain/",
+  "image": "https://jungleteam.org/img/grabbit-logo.webp",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "author": {
+    "@type": "Person",
+    "name": "Will Besnard",
+    "url": "https://jungleteam.org/about.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Jungle",
+    "url": "https://jungleteam.org/"
+  },
+  "about": [
+    "Unity",
+    "Grabbit 2"
+  ]
+}
+    </script>
+</head>
+<body>
+
+<header>
+    <a href="/"><img src="/img/jungle-logo-stacked.svg" alt="Jungle"></a>
+    <nav>
+        <a href="/#plugins">Plugins</a>
+        <a href="/guides/">Guides</a>
+        <a href="/demos/">Demos</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/about.html">Hire / About</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+    </nav>
+</header>
+
+<main class="guide">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>How to drop objects onto terrain with physics in the Unity Editor</h1>
+<p class="intro">Unity can run physics without entering Play mode. Give the objects a temporary Rigidbody, call <code>Physics.Simulate</code> until they stop moving, then remove it. This script does that to whatever you have selected.</p>
+
+<section>
+<h2>The free way: a short Editor script</h2>
+<ol>
+<li>Save the script as <code>DropWithPhysics.cs</code> in a folder named <code>Editor</code>.</li>
+<li>Lift the objects above the terrain and select them.</li>
+<li>Run <b>Tools &gt; Drop Selection With Physics</b>. One undo puts everything back.</li>
+</ol>
+<div class="code"><span>DropWithPhysics.cs</span><pre tabindex="0"><code>using System.Collections.Generic;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+public static class DropWithPhysics
+{
+    const float MaxSeconds = 10f;
+
+    [MenuItem("Tools/Drop Selection With Physics")]
+    static void Drop()
+    {
+        Transform[] selected = Selection.GetTransforms(SelectionMode.TopLevel | SelectionMode.Editable);
+        if (selected.Length == 0) return;
+
+        Undo.RecordObjects(selected, "Drop With Physics");
+        var temporary = new List&lt;Component&gt;();
+        var madeConvex = new List&lt;MeshCollider&gt;();
+        var falling = new List&lt;Rigidbody&gt;();
+
+        // Everything that already has a Rigidbody would fall too, so hold it still.
+        var held = StageUtility.GetCurrentStageHandle().FindComponentsOfType&lt;Rigidbody&gt;()
+            .Where(b =&gt; !b.isKinematic).ToList();
+        held.ForEach(b =&gt; b.isKinematic = true);
+
+        foreach (Transform item in selected)
+        {
+            if (!item.GetComponentInChildren&lt;Collider&gt;())
+                foreach (MeshFilter filter in item.GetComponentsInChildren&lt;MeshFilter&gt;())
+                    temporary.Add(filter.gameObject.AddComponent&lt;MeshCollider&gt;());
+
+            // A falling body needs convex mesh colliders.
+            foreach (MeshCollider mesh in item.GetComponentsInChildren&lt;MeshCollider&gt;().Where(m =&gt; !m.convex))
+            {
+                mesh.convex = true;
+                madeConvex.Add(mesh);
+            }
+
+            if (!item.TryGetComponent(out Rigidbody body))
+            {
+                body = item.gameObject.AddComponent&lt;Rigidbody&gt;();
+                temporary.Add(body);
+            }
+            body.isKinematic = false;
+            falling.Add(body);
+        }
+
+        SimulationMode oldMode = Physics.simulationMode;
+        Physics.simulationMode = SimulationMode.Script;
+        try
+        {
+            for (float time = 0; time &lt; MaxSeconds &amp;&amp; falling.Any(b =&gt; !b.IsSleeping()); time += Time.fixedDeltaTime)
+                Physics.Simulate(Time.fixedDeltaTime);
+        }
+        finally
+        {
+            Physics.simulationMode = oldMode;
+            // Bodies that were kinematic before the drop go back to kinematic.
+            falling.ForEach(b =&gt; b.isKinematic = !held.Contains(b));
+            held.ForEach(b =&gt; b.isKinematic = false);
+            madeConvex.ForEach(m =&gt; m.convex = false);
+            temporary.AsEnumerable().Reverse().ToList().ForEach(Object.DestroyImmediate);
+        }
+    }
+}</code></pre></div>
+<h3>What to watch for</h3>
+<ul>
+<li>Leave gaps between the objects before you drop them. Objects that start inside each other get thrown apart.</li>
+<li>A falling object needs convex colliders, so a chair falls as if it were wrapped in plastic. See <a href="/guides/concave-mesh-collider-rigidbody/">concave colliders on a Rigidbody</a>.</li>
+<li>Unity freezes until the drop is over, for up to 10 seconds of simulated time. You see the result, not the fall.</li>
+</ul>
+<p>For one or two objects you don't need a script. With the Move tool, hold Shift+Ctrl (Shift+Cmd on macOS) and drag the object's handle over a surface that has a collider. Unity calls this <a href="https://docs.unity3d.com/6000.1/Documentation/Manual/PositioningGameObjects.html">surface snapping</a>.</p>
+</section>
+<section>
+<h2>With Grabbit 2</h2>
+<p><a href="/grabbit/">Grabbit 2</a> is my plugin for this. It costs US$40 on the <a href="https://assetstore.unity.com/packages/tools/level-design/grabbit-2-physics-placement-collider-generation-386736">Asset Store</a> and needs Unity 6.</p>
+<ol>
+<li>Select the objects and press <b>O</b> to open Place.</li>
+<li>Hold <b>Space</b>. The objects fall and pile up while you watch.</li>
+<li>Release Space to freeze them where they are.</li>
+</ol>
+<p>You can also drag the objects by their handle, and they push against the scene as you move them. Concave props get colliders that follow their shape, so a chair can rest on a rock between its legs.</p>
+</section>
+
+<div class="pair">
+<section>
+<h2>Use the free way when</h2>
+<p>You drop props now and then, and it doesn't matter exactly where they land.</p>
+</section>
+<section>
+<h2>Buy Grabbit 2 when</h2>
+<p>You dress scenes often and want to see and steer the fall.</p>
+</section>
+</div>
+
+<section>
+<h2>Related</h2>
+<ul>
+<li><a href="/guides/scatter-prefabs-without-overlap/">Scatter prefabs without overlap</a></li>
+<li><a href="/guides/concave-mesh-collider-rigidbody/">Concave mesh colliders on a Rigidbody</a></li>
+<li><a href="/compare/grabbit-vs-script/">Grabbit 2 or your own script</a></li>
+</ul>
+</section>
+
+
+</main>
+
+<footer>
+    <a href="/tos.html">Terms</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+</footer>
+
+</body>
+</html>

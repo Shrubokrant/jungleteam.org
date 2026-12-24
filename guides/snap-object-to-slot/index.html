@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How to snap an object into a slot when you drop it in Unity</title>
+    <meta name="description" content="Drag and drop onto slots in 3D: find the nearest free slot, snap into it, or go back to the start. Two free Unity scripts.">
+    <link rel="canonical" href="https://jungleteam.org/guides/snap-object-to-slot/">
+    <meta property="og:type" content="article">
+    <meta property="og:site_name" content="Jungle">
+    <meta property="og:title" content="How to snap an object into a slot when you drop it in Unity">
+    <meta property="og:description" content="Drag and drop onto slots in 3D: find the nearest free slot, snap into it, or go back to the start. Two free Unity scripts.">
+    <meta property="og:url" content="https://jungleteam.org/guides/snap-object-to-slot/">
+    <meta property="og:image" content="https://jungleteam.org/img/octoputs-card.webp">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Lato:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/plugin.css?v=20261225">
+    <script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How to snap an object into a slot when you drop it in Unity",
+  "description": "Drag and drop onto slots in 3D: find the nearest free slot, snap into it, or go back to the start. Two free Unity scripts.",
+  "url": "https://jungleteam.org/guides/snap-object-to-slot/",
+  "image": "https://jungleteam.org/img/octoputs-card.webp",
+  "datePublished": "2026-12-24",
+  "dateModified": "2026-12-24",
+  "author": {
+    "@type": "Person",
+    "name": "Will Besnard",
+    "url": "https://jungleteam.org/about.html"
+  },
+  "publisher": {
+    "@type": "Organization",
+    "name": "Jungle",
+    "url": "https://jungleteam.org/"
+  },
+  "about": [
+    "Unity",
+    "Octoputs"
+  ]
+}
+    </script>
+</head>
+<body>
+
+<header>
+    <a href="/"><img src="/img/jungle-logo-stacked.svg" alt="Jungle"></a>
+    <nav>
+        <a href="/#plugins">Plugins</a>
+        <a href="/guides/">Guides</a>
+        <a href="/demos/">Demos</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/about.html">Hire / About</a>
+        <a href="/docs/">Docs</a>
+        <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+    </nav>
+</header>
+
+<main class="guide">
+<p class="crumb"><a href="/guides/">Guides</a></p>
+<h1>How to snap an object into a slot when you drop it in Unity</h1>
+<p class="intro">When the player lets go, look for the nearest free slot. If one is close enough, move the object into it. If not, send it back where it came from.</p>
+
+<section>
+<h2>The free way: two small scripts</h2>
+<ol>
+<li>Add <code>Slot</code> to each place an object can go. Type a tag in <b>Accepts</b> to allow only objects with that tag.</li>
+<li>Add <code>DragToSlot</code> to your camera, and pick the layer of your draggable objects.</li>
+<li>Set <b>Snap Distance</b> to about half the space between two slots.</li>
+</ol>
+<div class="code"><span>Slot.cs</span><pre tabindex="0"><code>using System.Collections.Generic;
+using UnityEngine;
+
+public class Slot : MonoBehaviour
+{
+    public static readonly List&lt;Slot&gt; All = new List&lt;Slot&gt;();
+    public string accepts = "";   // a tag, or empty for anything
+    public Transform Item { get; set; }
+
+    void OnEnable() =&gt; All.Add(this);
+    void OnDisable() =&gt; All.Remove(this);
+
+    public bool CanTake(Transform item) =&gt; !Item &amp;&amp; (accepts == "" || item.CompareTag(accepts));
+
+    public static Slot Nearest(Transform item, float maxDistance)
+    {
+        Slot best = null;
+        foreach (Slot slot in All)
+        {
+            float distance = Vector3.Distance(slot.transform.position, item.position);
+            if (distance &gt; maxDistance || !slot.CanTake(item)) continue;
+            best = slot;
+            maxDistance = distance;
+        }
+        return best;
+    }
+}</code></pre></div>
+<div class="code"><span>DragToSlot.cs</span><pre tabindex="0"><code>using System.Collections;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+// Put this on the camera.
+[RequireComponent(typeof(Camera))]
+public class DragToSlot : MonoBehaviour
+{
+    public LayerMask draggable;
+    public float snapDistance = 1.5f;
+    public float snapTime = 0.15f;
+
+    Camera cam;
+    Transform held;
+    Slot from;
+    Vector3 offset, startPosition;
+    Quaternion startRotation;
+    Plane plane;
+
+    void Awake() =&gt; cam = GetComponent&lt;Camera&gt;();
+
+    void Update()
+    {
+        Pointer pointer = Pointer.current;
+        if (pointer == null) return;
+        Ray ray = cam.ScreenPointToRay(pointer.position.ReadValue());
+
+        if (!held &amp;&amp; pointer.press.wasPressedThisFrame &amp;&amp; Physics.Raycast(ray, out RaycastHit hit, 100, draggable))
+        {
+            held = hit.transform;
+            startPosition = held.position;
+            startRotation = held.rotation;
+            offset = held.position - hit.point;
+            plane = new Plane(Vector3.up, hit.point);
+            from = Slot.All.Find(s =&gt; s.Item == held);
+            if (from) from.Item = null;
+        }
+        if (!held) return;
+
+        if (plane.Raycast(ray, out float distance))
+            held.position = ray.GetPoint(distance) + offset;
+        if (pointer.press.wasReleasedThisFrame) Drop();
+    }
+
+    void Drop()
+    {
+        Slot slot = Slot.Nearest(held, snapDistance);
+        if (slot)
+        {
+            slot.Item = held;
+            StartCoroutine(Move(held, slot.transform.position, slot.transform.rotation));
+        }
+        else
+        {
+            if (from) from.Item = held;
+            StartCoroutine(Move(held, startPosition, startRotation));
+        }
+        held = null;
+    }
+
+    IEnumerator Move(Transform item, Vector3 position, Quaternion rotation)
+    {
+        Vector3 fromPosition = item.position;
+        Quaternion fromRotation = item.rotation;
+        for (float t = 0; t &lt; 1; t += Time.deltaTime / snapTime)
+        {
+            if (item == held) yield break;   // picked up again on the way
+            item.SetPositionAndRotation(Vector3.Lerp(fromPosition, position, t), Quaternion.Slerp(fromRotation, rotation, t));
+            yield return null;
+        }
+        if (item != held) item.SetPositionAndRotation(position, rotation);
+    }
+}</code></pre></div>
+<h3>What to watch for</h3>
+<ul>
+<li>A slot is empty at the start, even if an object already sits in it. Set <code>Item</code> from code for those.</li>
+<li>If another script moves an object out of a slot, clear that slot's <code>Item</code> yourself.</li>
+<li>Swapping two objects, stacks and highlights are not in here. Each one adds code.</li>
+</ul>
+</section>
+<section>
+<h2>With Octoputs</h2>
+<p><a href="/octoputs/">Octoputs</a> is my plugin for this. It costs US$60 on the <a href="https://assetstore.unity.com/packages/tools/game-toolkits/octoputs-move-drag-attach-328105">Asset Store</a> and needs Unity 6.</p>
+<ol>
+<li>Select the objects and the empty slots, right-click and open <b>Quick Setup</b> under Octoputs.</li>
+<li>Mark each one as <b>Draggable</b> or <b>Drop Slot</b>, and press <b>Apply</b>.</li>
+<li>Pick how it lands with a preset: Smooth, Snap, Pop or Magnet.</li>
+</ol>
+<p>Slots can accept objects by tag without code, as in the <a href="/docs/octoputs/tutorial-filtering/">filtering tutorial</a>. A setting decides what happens when there is no slot: leave the object there, keep holding it, or send it back.</p>
+</section>
+
+<div class="pair">
+<section>
+<h2>Use the free way when</h2>
+<p>You have one kind of object and one kind of slot.</p>
+</section>
+<section>
+<h2>Buy Octoputs when</h2>
+<p>You have several kinds of slots with their own rules, or you want to tune how each one feels.</p>
+</section>
+</div>
+
+<section>
+<h2>Related</h2>
+<ul>
+<li><a href="/guides/drag-3d-object-with-mouse/">Drag a 3D object with the mouse</a></li>
+<li><a href="/guides/drag-rigidbody-without-going-through-walls/">Drag a Rigidbody without going through walls</a></li>
+<li><a href="/guides/fan-cards-in-a-hand/">Fan cards in a hand</a></li>
+<li><a href="/guides/move-objects-in-sequence/">Move objects one after another</a></li>
+<li><a href="/compare/octoputs-vs-tween-library/">Octoputs, a tween library or your own script</a></li>
+</ul>
+</section>
+
+
+</main>
+
+<footer>
+    <a href="/tos.html">Terms</a>
+    <a href="/privacy.html">Privacy</a>
+    <a href="https://discord.gg/XEET6D6vN9">Discord</a>
+</footer>
+
+</body>
+</html>
