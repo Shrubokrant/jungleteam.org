@@ -115,8 +115,10 @@ public class DragToSlot : MonoBehaviour
     Vector3 offset, startPosition;
     Quaternion startRotation;
     Plane plane;
+    bool moving;
 
     void Awake() =&gt; cam = GetComponent&lt;Camera&gt;();
+    void OnEnable() =&gt; moving = false;
 
     void Update()
     {
@@ -124,7 +126,7 @@ public class DragToSlot : MonoBehaviour
         if (pointer == null) return;
         Ray ray = cam.ScreenPointToRay(pointer.position.ReadValue());
 
-        if (!held &amp;&amp; pointer.press.wasPressedThisFrame &amp;&amp; Physics.Raycast(ray, out RaycastHit hit, 100, draggable))
+        if (!held &amp;&amp; !moving &amp;&amp; pointer.press.wasPressedThisFrame &amp;&amp; Physics.Raycast(ray, out RaycastHit hit, 100, draggable))
         {
             held = hit.transform;
             startPosition = held.position;
@@ -144,30 +146,28 @@ public class DragToSlot : MonoBehaviour
     void Drop()
     {
         Slot slot = Slot.Nearest(held, snapDistance);
+        if (!slot) slot = from;   // no slot nearby: back to the old one
         if (slot)
         {
             slot.Item = held;
             StartCoroutine(Move(held, slot.transform.position, slot.transform.rotation));
         }
-        else
-        {
-            if (from) from.Item = held;
-            StartCoroutine(Move(held, startPosition, startRotation));
-        }
+        else StartCoroutine(Move(held, startPosition, startRotation));
         held = null;
     }
 
     IEnumerator Move(Transform item, Vector3 position, Quaternion rotation)
     {
+        moving = true;
         Vector3 fromPosition = item.position;
         Quaternion fromRotation = item.rotation;
         for (float t = 0; t &lt; 1; t += Time.deltaTime / snapTime)
         {
-            if (item == held) yield break;   // picked up again on the way
             item.SetPositionAndRotation(Vector3.Lerp(fromPosition, position, t), Quaternion.Slerp(fromRotation, rotation, t));
             yield return null;
         }
-        if (item != held) item.SetPositionAndRotation(position, rotation);
+        item.SetPositionAndRotation(position, rotation);
+        moving = false;
     }
 }</code></pre></div>
 <h3>What to watch for</h3>

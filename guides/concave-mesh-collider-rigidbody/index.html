@@ -61,7 +61,7 @@
 <main class="guide">
 <p class="crumb"><a href="/guides/">Guides</a></p>
 <h1>How to use a concave mesh collider on a Rigidbody in Unity</h1>
-<p class="intro">You can't, directly. Unity doesn't support a non-convex <code>MeshCollider</code> on a Rigidbody unless the body is kinematic. The way around it is to build the shape from several convex colliders.</p>
+<p class="intro">You can't, directly. Unity doesn't support a non-convex <code>MeshCollider</code> on a Rigidbody unless the body is kinematic, and logs <code>Concave Mesh Colliders are not supported when used with dynamic Rigidbody GameObjects</code>. The way around it is to build the shape from several convex colliders.</p>
 
 <section>
 <h2>The free ways</h2>
