@@ -15,11 +15,14 @@ scp -i $key "$here\demos\index.html" "${server}:${remote}/demos/index.html"
 if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload demos/index.html"; exit 1 }
 
 # Per-plugin demo pages. Only index.html is sent, so the WebGL builds in demos/<id>/ are never touched.
-ssh -i $key $server "mkdir -p ${remote}/demos/octoputs"
-if ($LASTEXITCODE -ne 0) { Write-Error "Failed to create demos/octoputs/"; exit 1 }
+ssh -i $key $server "mkdir -p ${remote}/demos/octoputs ${remote}/demos/reactoad"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to create demos/octoputs/ or demos/reactoad/"; exit 1 }
 
 scp -i $key "$here\demos\octoputs\index.html" "${server}:${remote}/demos/octoputs/index.html"
 if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload demos/octoputs/index.html"; exit 1 }
+
+scp -i $key "$here\demos\reactoad\index.html" "${server}:${remote}/demos/reactoad/index.html"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload demos/reactoad/index.html"; exit 1 }
 
 # Upload the whole img folder into the remote root (overwrites img/* reliably on Windows;
 # the "img\." form silently skips files here).

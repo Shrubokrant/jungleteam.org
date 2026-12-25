@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reactoad demos: play in your browser | Jungle</title>
+    <meta name="description" content="Play the Reactoad example scenes in your browser: 44 small moments from plain to juicy, a toad adventure and every ready-made effect.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/foliage.css?v=20261217d">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg: #19371c;
+            --bg-card: #21432a;
+            --border: #36613a;
+            --border-hover: #66CB34;
+            --accent: #66CB34;
+            --accent-dim: #349505;
+            --accent-glow: rgba(102,203,52,0.10);
+            --text: #F6F3E9;
+            --text-secondary: #BDBFA6;
+            --text-muted: #BDBFA6;
+            --white: #F6F3E9;
+        }
+
+        body {
+            font-family: 'Lato', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.65;
+            -webkit-font-smoothing: antialiased;
+            overflow-x: hidden;
+        }
+        a { color: var(--accent); text-decoration: none; }
+        a:hover { text-decoration: underline; }
+        h1, h2, h3, .logo { font-family: 'Baloo 2', 'Lato', sans-serif; }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.1rem 3rem;
+            background: rgba(25,55,28,0.92);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            backdrop-filter: blur(14px);
+        }
+        .logo { display: flex; align-items: center; }
+        nav { display: flex; align-items: center; gap: 0.15rem; }
+        nav a {
+            color: var(--text-secondary);
+            font-size: 0.88rem;
+            font-weight: 500;
+            padding: 0.4rem 0.85rem;
+            border-radius: 6px;
+            transition: color 0.15s, background 0.15s;
+        }
+        nav a:hover { color: var(--accent); background: var(--accent-glow); text-decoration: none; }
+        nav a.active { color: var(--accent); }
+        a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+        /* Breadcrumb is a second <nav>: undo the header nav link styling. */
+        nav.breadcrumb { display: block; max-width: 1040px; margin: 0 auto; padding: 1.4rem 3rem 0; font-size: 0.85rem; }
+        .breadcrumb ol { list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem; }
+        .breadcrumb li { color: var(--text-muted); }
+        .breadcrumb li + li::before { content: '\203A'; margin-right: 0.5rem; color: var(--text-muted); }
+        .breadcrumb a { color: var(--accent); font-size: inherit; font-weight: 700; padding: 0; border-radius: 0; }
+        .breadcrumb a:hover { background: none; text-decoration: underline; }
+        .breadcrumb [aria-current="page"] { color: var(--text); }
+        .breadcrumb + .hero { padding-top: 3rem; }
+
+        .hero {
+            text-align: center;
+            padding: 5rem 2rem 3.5rem;
+            position: relative;
+        }
+        .product-icon { width: 120px; height: 120px; margin-bottom: 1.4rem; }
+        .hero h1 { font-size: 2.6rem; font-weight: 800; color: var(--white); margin-bottom: 0.6rem; line-height: 1.12; }
+        .hero h1 em { font-style: normal; color: var(--accent); }
+        .hero .tagline { font-size: 1.05rem; color: var(--text-secondary); max-width: 620px; margin: 0 auto; line-height: 1.7; }
+
+        section { padding: 2.5rem 3rem; max-width: 1040px; margin: 0 auto; }
+        .section-label {
+            font-size: 0.72rem;
+            color: var(--accent-dim);
+            text-transform: uppercase;
+            letter-spacing: 0.14em;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        section h2 { font-size: 1.8rem; font-weight: 700; margin-bottom: 1.2rem; color: var(--white); }
+
+        .demo-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+        .demo-grid.small { grid-template-columns: repeat(4, 1fr); gap: 0.9rem; }
+        .demo-card {
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            color: inherit;
+            transition: border-color 0.2s, transform 0.15s;
+        }
+        .demo-card:hover, .demo-card:focus-visible { border-color: var(--border-hover); transform: translateY(-3px); text-decoration: none; }
+        .demo-card img { display: block; width: 100%; height: auto; aspect-ratio: 16 / 9; object-fit: cover; background: var(--border); }
+        .demo-card .body { display: flex; flex-direction: column; flex-grow: 1; padding: 1.1rem 1.3rem 1.2rem; }
+        .demo-card h3 { font-size: 1.05rem; color: var(--white); margin-bottom: 0.3rem; line-height: 1.3; }
+        .demo-card p { font-size: 0.88rem; color: var(--text-secondary); line-height: 1.55; flex-grow: 1; }
+        .demo-card .meta { display: flex; justify-content: space-between; margin-top: 0.9rem; font-size: 0.8rem; }
+        .demo-card .size { color: var(--text-muted); }
+        .demo-card .play { color: var(--accent); font-weight: 700; }
+        .small .body { padding: 0.75rem 0.9rem 0.9rem; }
+        .small h3 { font-size: 0.98rem; margin-bottom: 0.15rem; }
+        .small p { font-size: 0.82rem; line-height: 1.45; }
+        .intro { color: var(--text-secondary); max-width: 720px; margin: -0.5rem 0 1.4rem; }
+        h3.group { font-size: 1.15rem; color: var(--white); margin: 2rem 0 0.8rem; }
+        .hero .reac { color: #A6D63F; }
+        .hero .toad { color: #FFC531; }
+
+        .note { color: var(--text-muted); font-size: 0.85rem; text-align: center; padding: 1rem 2rem 3rem; }
+
+        footer {
+            text-align: center;
+            padding: 2.5rem 2rem;
+            color: var(--text-muted);
+            font-size: 0.82rem;
+        }
+        footer a { color: var(--text-secondary); }
+        footer a:hover { color: var(--accent); }
+        .footer-links { display: flex; justify-content: center; gap: 1.8rem; margin-bottom: 0.8rem; flex-wrap: wrap; }
+
+        @media (max-width: 900px) { .demo-grid, .demo-grid.small { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) {
+            header { padding: 1rem 1rem; }
+            nav { flex-wrap: wrap; justify-content: flex-end; }
+            nav a { padding: 0.4rem 0.5rem; }
+            nav.breadcrumb { padding: 1.2rem 1rem 0; }
+            .hero { padding: 3.5rem 1rem 2.5rem; }
+            .breadcrumb + .hero { padding-top: 2rem; }
+            .hero h1 { font-size: 2rem; }
+            section { padding: 2rem 1rem; }
+            .demo-grid { grid-template-columns: 1fr; }
+            .demo-grid.small { gap: 0.7rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="/index.html" class="logo">
+        <img src="/img/jungle-logo-stacked.svg" alt="Jungle" style="height:32px;">
+    </a>
+    <nav aria-label="Main">
+        <a href="/index.html#plugins">Plugins</a>
+        <a href="/demos/" class="active" aria-current="true">Demos</a>
+        <a href="/benchmarks/">Benchmarks</a>
+        <a href="/about.html">Hire / About</a>
+        <a href="https://jungleteam.org/docs/" target="_blank">Docs</a>
+        <a href="https://discord.gg/XEET6D6vN9" target="_blank">Discord</a>
+    </nav>
+</header>
+
+<main>
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+    <ol>
+        <li><a href="/demos/">Demos</a></li>
+        <li aria-current="page">Reactoad</li>
+    </ol>
+</nav>
+
+<div class="hero">
+    <img src="/img/reactoad-icon.webp" alt="Reactoad" class="product-icon" width="120" height="120">
+    <h1>Feel <span class="reac">Reac</span><span class="toad">toad</span> in your <em>browser</em>.</h1>
+    <p class="tagline">Reactoad adds juicy game feel to your Unity game: shakes, squashes, flashes, sparks and sound. These are its example scenes, built for the web. Nothing to install. Turn your sound on.</p>
+</div>
+
+<div class="liana-sep" aria-hidden="true"></div>
+<section>
+    <div class="section-label">Full scenes</div>
+    <h2>Walk around and touch things.</h2>
+    <div class="demo-grid">
+        <a class="demo-card" href="/demos/toadstool-hollow/" target="_blank">
+            <img src="/img/reactoad/toadstool-hollow.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Toadstool Hollow</h3>
+                <p>A small adventure. Walk Hopkin through a clearing from dusk to night: toads dive, planks dip, runes glow, and a boar waits in the thorn ring. The start screen shows all the keys.</p>
+                <div class="meta"><span class="size">282 MB</span><span class="play">Play &rarr;</span></div>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/reactoad-presets/" target="_blank">
+            <img src="/img/reactoad/reactoad-presets.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Preset showcase</h3>
+                <p>One station for each ready-made effect. Step through them with A and D or the arrow keys.</p>
+                <div class="meta"><span class="size">112 MB</span><span class="play">Play &rarr;</span></div>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/reactoad-physics/" target="_blank">
+            <img src="/img/reactoad/reactoad-physics.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Physics showcase</h3>
+                <p>Explosions that push, vortexes that pull and things that stick. Made with Reactoad and Octoputs together.</p>
+                <div class="meta"><span class="size">101 MB</span><span class="play">Play &rarr;</span></div>
+            </div>
+        </a>
+    </div>
+</section>
+<div class="liana-sep" aria-hidden="true"></div>
+
+<section>
+    <div class="section-label">Juice Lab</div>
+    <h2>44 moments, from plain to juicy.</h2>
+    <p class="intro">Each demo repeats one small moment and adds a layer of juice at a time. Press 0 to 5, or use the buttons at the top, to pick a level. Level 0 is the plain version. All 44 load together (244 MB), so after the first one you can switch between them right away.</p>
+    <h3 class="group">Hits and fights</h3>
+    <div class="demo-grid small">
+        <a class="demo-card" href="/demos/juice-lab/?demo=whack" target="_blank">
+            <img src="/img/reactoad/whack.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Whack</h3>
+                <p>A mallet drives a peg into the ground.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=combo" target="_blank">
+            <img src="/img/reactoad/combo.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Combo</h3>
+                <p>Four staff strikes, with a counter that slams in.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=kaboom" target="_blank">
+            <img src="/img/reactoad/kaboom.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Kaboom</h3>
+                <p>A bomb burns down its fuse in a ring of crates.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=shield" target="_blank">
+            <img src="/img/reactoad/shield.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Shield</h3>
+                <p>A bramble boar charges into a raised shield.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=blowgun" target="_blank">
+            <img src="/img/reactoad/blowgun.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Blowgun</h3>
+                <p>Three darts, then a reload.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=charge" target="_blank">
+            <img src="/img/reactoad/charge.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Charge</h3>
+                <p>A gem staff charges up, then blasts a jar.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=swamp-cannon" target="_blank">
+            <img src="/img/reactoad/swamp-cannon.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Swamp Cannon</h3>
+                <p>A toad cannon swallows its shot, then spits it out.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=stomp" target="_blank">
+            <img src="/img/reactoad/stomp.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Stomp</h3>
+                <p>A giant heron stomps closer, step by step.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=health-bar" target="_blank">
+            <img src="/img/reactoad/health-bar.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Health Bar</h3>
+                <p>Every hit takes 25 health.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=lock-on" target="_blank">
+            <img src="/img/reactoad/lock-on.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Lock-On</h3>
+                <p>The lock jumps between three targets.</p>
+            </div>
+        </a>
+    </div>
+    <h3 class="group">Rewards</h3>
+    <div class="demo-grid small">
+        <a class="demo-card" href="/demos/juice-lab/?demo=chest" target="_blank">
+            <img src="/img/reactoad/chest.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Chest</h3>
+                <p>A treasure chest opens.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=score" target="_blank">
+            <img src="/img/reactoad/score.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Score</h3>
+                <p>Grab a gem for 25 points.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=level-up" target="_blank">
+            <img src="/img/reactoad/level-up.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Level Up</h3>
+                <p>The XP bar fills up to the next level.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=card-flip" target="_blank">
+            <img src="/img/reactoad/card-flip.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Card Flip</h3>
+                <p>A hand is dealt and the middle card flips.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=locked-door" target="_blank">
+            <img src="/img/reactoad/locked-door.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Locked Door</h3>
+                <p>Trying a gate without the key.</p>
+            </div>
+        </a>
+    </div>
+    <h3 class="group">Menus and buttons</h3>
+    <div class="demo-grid small">
+        <a class="demo-card" href="/demos/juice-lab/?demo=button" target="_blank">
+            <img src="/img/reactoad/button.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Button</h3>
+                <p>Hover, then press.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=magnetic-menu" target="_blank">
+            <img src="/img/reactoad/magnetic-menu.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Magnetic Menu</h3>
+                <p>Round buttons that feel the cursor coming.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=volume-slider" target="_blank">
+            <img src="/img/reactoad/volume-slider.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Volume Slider</h3>
+                <p>Answers its value and how fast you drag it.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=cooldown" target="_blank">
+            <img src="/img/reactoad/cooldown.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Cooldown</h3>
+                <p>A skill button with a four second wait.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=pause-panel" target="_blank">
+            <img src="/img/reactoad/pause-panel.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Pause Panel</h3>
+                <p>Pausing in the middle of a jump.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=title" target="_blank">
+            <img src="/img/reactoad/title.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Title</h3>
+                <p>A title screen that makes an entrance.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=phone-haptics" target="_blank">
+            <img src="/img/reactoad/phone-haptics.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Phone Haptics</h3>
+                <p>Tap, drag and long-press. An Android phone really buzzes.</p>
+            </div>
+        </a>
+    </div>
+    <h3 class="group">Jumps, bounces and jelly</h3>
+    <div class="demo-grid small">
+        <a class="demo-card" href="/demos/juice-lab/?demo=hop" target="_blank">
+            <img src="/img/reactoad/hop.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Hop</h3>
+                <p>Crouch, hop, land.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=jelly-drop" target="_blank">
+            <img src="/img/reactoad/jelly-drop.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Jelly Drop</h3>
+                <p>A slime that lands flatter the higher it falls from.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=bounce-cap" target="_blank">
+            <img src="/img/reactoad/bounce-cap.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Bounce Cap</h3>
+                <p>A ball drops on a giant toadstool.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=bobble-toad" target="_blank">
+            <img src="/img/reactoad/bobble-toad.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Bobble Toad</h3>
+                <p>Flick a frog bobblehead.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=shake-box" target="_blank">
+            <img src="/img/reactoad/shake-box.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Shake Box</h3>
+                <p>A stack of crates gets knocked.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=toadstool-dance" target="_blank">
+            <img src="/img/reactoad/toadstool-dance.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Toadstool Dance</h3>
+                <p>Five toadstools dance, one after another.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=melt" target="_blank">
+            <img src="/img/reactoad/melt.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Melt</h3>
+                <p>Lead an ember to a snow toad with the mouse.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=pixel-frog" target="_blank">
+            <img src="/img/reactoad/pixel-frog.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Pixel Frog</h3>
+                <p>A pixel frog hops from log to log.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=six-curves" target="_blank">
+            <img src="/img/reactoad/six-curves.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Six Curves</h3>
+                <p>The same hop, landing through six different curves.</p>
+            </div>
+        </a>
+    </div>
+    <h3 class="group">World and mood</h3>
+    <div class="demo-grid small">
+        <a class="demo-card" href="/demos/juice-lab/?demo=dusk" target="_blank">
+            <img src="/img/reactoad/dusk.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Dusk</h3>
+                <p>A tiny island lives through a whole day.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=lantern" target="_blank">
+            <img src="/img/reactoad/lantern.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Lantern</h3>
+                <p>Night falls and a lantern answers.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=wind" target="_blank">
+            <img src="/img/reactoad/wind.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Wind</h3>
+                <p>A gust blows through reeds and a banner.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=splash" target="_blank">
+            <img src="/img/reactoad/splash.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Splash</h3>
+                <p>A rock drops into a pond.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=one-dial" target="_blank">
+            <img src="/img/reactoad/one-dial.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>One Dial</h3>
+                <p>One storm dial moves everything. Drag the dial.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=wisp-field" target="_blank">
+            <img src="/img/reactoad/wisp-field.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Wisp Field</h3>
+                <p>Thirty plants react to a wisp. Lead the wisp with the mouse.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=hot-and-cold" target="_blank">
+            <img src="/img/reactoad/hot-and-cold.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Hot And Cold</h3>
+                <p>Search for a buried gem with a lantern.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=tug-line" target="_blank">
+            <img src="/img/reactoad/tug-line.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Tug Line</h3>
+                <p>Everything reads how tight the rope is.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=raft-motor" target="_blank">
+            <img src="/img/reactoad/raft-motor.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Raft Motor</h3>
+                <p>A raft speeds up and slows down on a pond.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=signpost" target="_blank">
+            <img src="/img/reactoad/signpost.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Signpost</h3>
+                <p>A signpost speaks when Hopkin walks up.</p>
+            </div>
+        </a>
+    </div>
+    <h3 class="group">Sound and screens</h3>
+    <div class="demo-grid small">
+        <a class="demo-card" href="/demos/juice-lab/?demo=jukebox" target="_blank">
+            <img src="/img/reactoad/jukebox.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Jukebox</h3>
+                <p>A gramophone plays a short bar.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=frog-chorus" target="_blank">
+            <img src="/img/reactoad/frog-chorus.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Frog Chorus</h3>
+                <p>Five frogs croak on the beat.</p>
+            </div>
+        </a>
+        <a class="demo-card" href="/demos/juice-lab/?demo=old-tv" target="_blank">
+            <img src="/img/reactoad/old-tv.webp" alt="" width="560" height="315" loading="lazy">
+            <div class="body">
+                <h3>Old TV</h3>
+                <p>An old TV changes channel.</p>
+            </div>
+        </a>
+    </div>
+</section>
+
+
+
+
+<p class="note">Want to know how the effects are made? Read the <a href="/docs/reactoad/">Reactoad docs</a>.<br>
+The bigger scenes take a while to load the first time. Your browser keeps them afterwards.</p>
+
+</main>
+
+<div class="liana-sep" aria-hidden="true"></div>
+<footer>
+    <div class="footer-links">
+        <a href="/tos.html">Terms</a>
+        <a href="/privacy.html">Privacy</a>
+        <a href="https://discord.gg/XEET6D6vN9" target="_blank">Discord</a>
+    </div>
+</footer>
+
+<script>window.__JUNGLE_FOLIAGE__ = { contentMaxWidth: 1040, minGutter: 60, edgePush: 40, leafScale: 1.0 };</script>
+<script src="/foliage.js?v=20261217b"></script>
+
+</body>
+</html>
