@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://jungleteam.org/sitemap.xml
+Sitemap: https://jungleteam.org/docs/sitemap.xml

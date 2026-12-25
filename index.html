@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Jungle — Unity Plugins That Just Work</title>
-    <meta name="description" content="Indie-built Unity plugins by a game dev, for game devs. Drag-and-drop, tweening, resource flow, command palettes, and physics placement, all sharing one modular framework.">
+    <meta name="description" content="Indie-built Unity plugins by a game dev, for game devs. Drag and drop, movement and sequencing (Octoputs), physics placement and collider generation (Grabbit 2), and a command palette (MonKey).">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Lato:wght@400;700;900&display=swap" rel="stylesheet">
@@ -517,7 +517,7 @@
         }
         footer a { color: var(--text-secondary); }
         footer a:hover { color: var(--accent); }
-        .footer-links { display: flex; justify-content: center; gap: 1.8rem; margin-bottom: 0.8rem; }
+        .footer-links { display: flex; justify-content: center; flex-wrap: wrap; gap: 1.8rem; margin-bottom: 0.8rem; }
 
         /* ── Responsive ─────────────────────────────────── */
         @media (max-width: 900px) {
@@ -533,6 +533,7 @@
             nav { flex-wrap: wrap; justify-content: flex-end; }
             nav a { padding: 0.4rem 0.6rem; }
             .hero { padding: 4rem 1.5rem 3rem; }
+            .hero-logo { width: 100%; max-width: 471px; height: auto; }
             .hero h1 { font-size: 2.2rem; }
             section { padding: 3rem 1.5rem; }
             .framework-inner { padding: 3rem 1.5rem; }
@@ -590,15 +591,18 @@
                         <span class="tag editor">Editor</span>
                         <span class="tag live">On the Store</span>
                     </div>
-                    <p class="card-desc">Physics-based object placement for level design. Select objects, hit play, and watch them tumble, stack, and settle exactly where they belong. It's how placing assets should have always worked.</p>
+                    <p class="card-desc">Physics-based object placement for level design. Select objects, drag them, and watch them tumble, stack, and settle exactly where they belong, without entering Play mode. It's how placing assets should have always worked.</p>
                     <ul class="card-features">
                         <li>Real-time physics placement</li>
                         <li>Drop, stack, scatter &amp; arrange</li>
                         <li>Accurate baked colliders</li>
                         <li>Five modes built for level design</li>
+                        <li>MCP tools for AI agents</li>
+                        <li>Unity 6, US$40</li>
                     </ul>
                     <div class="card-footer">
                         <a href="https://assetstore.unity.com/packages/tools/level-design/grabbit-2-physics-placement-collider-generation-386736" class="store-btn" target="_blank">Asset Store &rarr;</a>
+                        <a href="/grabbit/" class="card-link">About Grabbit 2 &rarr;</a>
                         <a href="/changelog/grabbit-2/" class="card-link">Changelog &rarr;</a>
                     </div>
                 </div>
@@ -627,12 +631,15 @@
                         <li>Physics, animation, or both</li>
                         <li>Slides around walls instead of clipping</li>
                         <li>40 motion blocks: spring, tilt, snap to grid&hellip;</li>
-                        <li>Grid, fan, circle and stack layouts</li>
+                        <li>Line, grid, circle and arc layouts</li>
                         <li>Attach and transfer, with rules</li>
-                        <li>10 example scenes</li>
+                        <li>15 example packages</li>
+                        <li>MCP tools and skills for AI agents</li>
+                        <li>Unity 6, US$60</li>
                     </ul>
                     <div class="card-footer">
-                        <a href="https://assetstore.unity.com/packages/tools/game-toolkits/octoputs-drag-attach-transform-328105" class="store-btn" target="_blank">Asset Store &rarr;</a>
+                        <a href="https://assetstore.unity.com/packages/tools/game-toolkits/octoputs-move-drag-attach-328105" class="store-btn" target="_blank">Asset Store &rarr;</a>
+                        <a href="/octoputs/" class="card-link">About Octoputs &rarr;</a>
                         <a href="/demos/octoputs/" class="card-link">Play the demos in your browser &rarr;</a>
                         <a href="https://jungleteam.org/docs/octoputs/" class="card-link" target="_blank">Docs &rarr;</a>
                         <a href="/changelog/octoputs/" class="card-link">Changelog &rarr;</a>
@@ -644,19 +651,20 @@
         <!-- MonKey -->
         <div class="plugin-card">
             <div class="card-image" style="min-height:200px;">
-                <img src="/img/monkey-icon.webp" alt="MonKey Commander &mdash; Productivity Booster" loading="lazy">
+                <img src="/img/monkey-icon.webp" alt="MonKey logo" loading="lazy">
             </div>
             <div class="card-body">
                 <div class="card-header">
-                    <h3>MonKey Commander</h3>
+                    <h3>MonKey</h3>
                 </div>
                 <div class="card-tags">
                     <span class="tag editor">Editor</span>
                     <span class="tag live">On the Store</span>
                 </div>
-                <p class="card-desc">Fuzzy-search command console for Unity. Rename, find, select, create, replace &mdash; over 50 commands from a single hotkey. Faster than menus, smarter than shortcuts.</p>
+                <p class="card-desc">Command palette for the Unity Editor. Rename, find, select, create, replace: over 130 commands from a single hotkey, plus your own C# methods. For Unity 2022.3 and newer, US$40.</p>
                 <div class="card-footer">
-                    <a href="https://assetstore.unity.com/packages/tools/utilities/monkey-commander-productivity-booster-119938" class="store-btn" target="_blank">Asset Store &rarr;</a>
+                    <a href="https://assetstore.unity.com/packages/tools/utilities/monkey-productivity-commands-119938" class="store-btn" target="_blank">Asset Store &rarr;</a>
+                    <a href="/monkey/" class="card-link">About MonKey &rarr;</a>
                 </div>
             </div>
         </div>

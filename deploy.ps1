@@ -67,4 +67,16 @@ if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload benchmarks/index.html";
 scp -i $key "$here\privacy.html" "$here\tos.html" "${server}:${remote}/"
 if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload privacy.html and tos.html"; exit 1 }
 
+# Plugin pages.
+ssh -i $key $server "mkdir -p ${remote}/octoputs ${remote}/grabbit ${remote}/monkey"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to create the plugin page folders"; exit 1 }
+
+foreach ($plugin in "octoputs", "grabbit", "monkey") {
+    scp -i $key "$here\$plugin\index.html" "${server}:${remote}/$plugin/index.html"
+    if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload $plugin/index.html"; exit 1 }
+}
+
+scp -i $key "$here\plugin.css" "$here\robots.txt" "$here\sitemap.xml" "$here\llms.txt" "${server}:${remote}/"
+if ($LASTEXITCODE -ne 0) { Write-Error "Failed to upload plugin.css, robots.txt, sitemap.xml and llms.txt"; exit 1 }
+
 Write-Host "Done. https://jungleteam.org" -ForegroundColor Green

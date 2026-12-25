@@ -1,0 +1,17 @@
+# Jungle
+
+> Unity plugins made by a solo developer, sold on the Unity Asset Store.
+
+## Plugins
+
+- [Octoputs](https://jungleteam.org/octoputs/): runtime movement toolkit for Unity 6. Drag and drop, snapping, sockets, card hands, layouts and motion sequences. US$60.
+- [Grabbit 2](https://jungleteam.org/grabbit/): physics object placement and convex collider generation in the Unity 6 Editor. US$40.
+- [MonKey](https://jungleteam.org/monkey/): command palette for the Unity Editor with 130+ commands. US$40.
+
+## Docs
+
+- [Use with AI agents](https://jungleteam.org/docs/ai-agents/): the MCP tools and skills in Octoputs and Grabbit 2.
+- [Octoputs quick start](https://jungleteam.org/docs/octoputs/quickstart/)
+- [Grabbit 2 quick start](https://jungleteam.org/docs/grabbit/quickstart/)
+- [Grabbit 2 colliders](https://jungleteam.org/docs/grabbit/colliders/)
+- [Agent cost benchmark](https://jungleteam.org/octoputs/benchmark/): 39 movement tasks with Octoputs, plain C#, DOTween and PrimeTween.
